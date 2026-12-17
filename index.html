@@ -9,7 +9,6 @@
   <title>Inspección Empaque, Codificación y Sellado</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23002D72'/%3E%3Ccircle cx='96' cy='96' r='56' fill='%230057B8'/%3E%3Cpath d='M70 98l18 18 36-40' stroke='white' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
@@ -18,19 +17,24 @@
       --polar-sky: #0095D9;
       --bg: #F2F6FB;
       --surface: #FFFFFF;
+      --surface-soft: #F7FAFE;
       --text: #102A43;
       --muted: #52677D;
-      --border: #D9E2EC;
+      --hint: #7B8FA3;
+      --border: #D5E0EC;
+      --border-strong: #B6CAE0;
+      --green-1: #16A34A;
+      --green-2: #12803B;
       --ok-bg: #E6F6EC;
       --ok-text: #0F6A36;
-      --ok-border: #7AD09B;
-      --warn-bg: #FFF5E0;
+      --ok-border: #6BC78F;
+      --warn-bg: #FFF6E0;
       --warn-text: #945B00;
-      --warn-border: #F5C36B;
+      --warn-border: #F2C05E;
       --err-bg: #FDECEC;
       --err-text: #A61B1B;
-      --err-border: #F29B9B;
-      --radius: 14px;
+      --err-border: #F09595;
+      --radius: 16px;
       --shadow: 0 4px 16px rgba(0, 45, 114, 0.08);
     }
 
@@ -41,17 +45,19 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 28px;
+      min-height: 100vh;
+      padding-bottom: 94px;
     }
 
+    /* ENCABEZADO CORPORATIVO */
     .app-header {
       background: linear-gradient(135deg, var(--polar-navy) 0%, var(--polar-blue) 70%, var(--polar-sky) 100%);
-      color: #fff;
-      padding: 16px 16px 14px;
+      color: #FFFFFF;
+      padding: 12px 14px 10px;
       position: sticky;
       top: 0;
-      z-index: 20;
-      box-shadow: 0 4px 12px rgba(0, 45, 114, 0.22);
+      z-index: 30;
+      box-shadow: 0 4px 14px rgba(0, 45, 114, 0.24);
     }
 
     .header-top {
@@ -60,58 +66,74 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
       flex-shrink: 0;
-      font-size: 20px;
     }
 
     .brand h1 {
-      font-size: 16px;
+      font-size: 14.5px;
       line-height: 1.15;
       margin: 0;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .brand p {
-      margin: 2px 0 0;
-      font-size: 11px;
+      margin: 1px 0 0;
+      font-size: 10.5px;
       opacity: 0.88;
     }
 
-    .header-actions {
+    .header-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .ver-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 5px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(22, 163, 74, 0.25);
+      border: 1px solid rgba(134, 239, 172, 0.8);
+      padding: 4px 8px;
       border-radius: 999px;
       white-space: nowrap;
+      color: #FFFFFF;
+    }
+    .status-pill.offline {
+      background: rgba(217, 119, 6, 0.32);
+      border-color: #FCD34D;
     }
 
     .dot {
@@ -120,62 +142,90 @@
       border-radius: 50%;
       background: #4ADE80;
     }
-    .dot.offline { background: #FBBF24; }
+    .dot.offline { background: #FCD34D; }
 
     .icon-btn {
       background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fff;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-size: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+      font-size: 14px;
       cursor: pointer;
       display: grid;
       place-items: center;
     }
 
+    /* BARRA DE PROGRESO DE FOTOS (ESTILO MODELO) */
+    .progress-row {
+      max-width: 680px;
+      margin: 9px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #4ADE80;
+      transition: width 0.25s ease;
+    }
+
     .tabs {
       max-width: 680px;
-      margin: 12px auto 0;
+      margin: 9px auto 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
     .tab-btn {
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 13px;
+      padding: 8px 10px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
       background: rgba(255, 255, 255, 0.12);
       cursor: pointer;
       transition: 0.15s ease;
     }
 
     .tab-btn.active {
-      background: #fff;
+      background: #FFFFFF;
       color: var(--polar-navy);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      border-color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
     }
 
+    /* CONTENEDOR */
     .container {
       max-width: 680px;
-      margin: 14px auto 0;
+      margin: 12px auto 0;
       padding: 0 12px;
     }
 
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
+    /* BANNER COLA OFFLINE */
     .banner {
       display: none;
       align-items: center;
@@ -183,107 +233,306 @@
       gap: 10px;
       background: var(--warn-bg);
       color: var(--warn-text);
-      border: 1px solid var(--warn-border);
-      border-radius: 12px;
+      border: 1.5px solid var(--warn-border);
+      border-radius: 13px;
       padding: 10px 12px;
       margin-bottom: 12px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(148, 91, 0, 0.08);
     }
-
     .banner.show { display: flex; }
 
     .banner button {
       background: #D97706;
-      color: #fff;
+      color: #FFFFFF;
       border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .clock-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #EAF2FB;
-      border: 1px solid #C8DDF5;
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 14px;
-      font-size: 12px;
-      color: var(--polar-navy);
+    /* TARJETAS */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+      margin-bottom: 13px;
     }
 
-    .clock-bar strong { font-size: 13px; letter-spacing: 0.2px; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
 
-    .field { margin-bottom: 14px; }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--polar-navy);
+      margin: 0;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-add-sku {
+      background: #E8F1FC;
+      color: var(--polar-blue);
+      border: 1.5px solid var(--polar-blue);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add-sku:active { transform: scale(0.97); }
+
+    .station-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong);
+      background: #F1F5F9;
+      color: var(--muted);
+    }
+    .station-badge.active {
+      background: #E8F1FC;
+      color: var(--polar-navy);
+      border-color: var(--polar-sky);
+    }
+    .station-badge.done {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    /* BLOQUE SKU */
+    .sku-block {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .sku-block:last-child { margin-bottom: 0; }
+
+    .sku-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .sku-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--polar-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-remove-sku {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
 
     .field label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--polar-navy);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
+
+    .req { color: #DC2626; }
 
     input[type="text"],
     input[type="url"],
+    input[type="date"],
     textarea,
     select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 11px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
-      font-size: 15px;
+      font-size: 14px;
       color: var(--text);
-      background: #fff;
+      background: #FFFFFF;
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s;
       font-family: inherit;
     }
+
+    input::placeholder, textarea::placeholder { color: var(--hint); }
 
     input:focus, textarea:focus, select:focus {
       border-color: var(--polar-blue);
       box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.12);
     }
 
-    textarea { resize: vertical; min-height: 84px; }
+    input[readonly] {
+      background: #EAF2FB;
+      color: var(--polar-navy);
+      font-weight: 800;
+      border-color: #C2D7F0;
+    }
 
-    .seg-grid-2 {
+    textarea { resize: vertical; min-height: 58px; }
+
+    /* BOTONES DE FOTO (ESTILO MODELO EN AZUL CORPORATIVO) */
+    .photo-btns {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
-    .seg-grid-3 {
+    .btn-photo-main {
+      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
+      color: #FFFFFF;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(0, 87, 184, 0.25);
+    }
+    .btn-photo-main.full {
+      background: linear-gradient(135deg, #15803D, #16A34A);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
+    }
+
+    .btn-photo-extra {
+      background: #FFFFFF;
+      color: var(--polar-navy);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .thumb-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
-    .choice-btn {
-      padding: 10px 8px;
+    .thumb-card {
+      position: relative;
       border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #F8FAFC;
-      color: var(--text);
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: #0B192C;
+      aspect-ratio: 4 / 3;
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .thumb-tag {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      background: rgba(0, 45, 114, 0.85);
+      color: #FFFFFF;
+      font-size: 9.5px;
       font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(166, 27, 27, 0.92);
+      color: #FFFFFF;
       font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* CHIPS TIPO Y ESTATUS */
+    .choice-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11.5px;
       cursor: pointer;
       text-align: center;
       transition: 0.15s ease;
     }
 
-    .choice-btn.active {
-      background: var(--polar-blue);
-      color: #fff;
-      border-color: var(--polar-navy);
+    .tipo-chip.active {
+      background: #E8F1FC;
+      color: var(--polar-navy);
+      border-color: var(--polar-blue);
     }
 
     .estatus-btn[data-value="Conforme"].active {
@@ -302,31 +551,82 @@
       border-color: var(--err-border);
     }
 
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
-      color: #fff;
+    .mini-details summary {
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--polar-blue);
+      list-style: none;
+      padding: 5px 0 2px;
+      user-select: none;
+    }
+    .mini-details summary::-webkit-details-marker { display: none; }
+    .mini-details-body { padding-top: 8px; }
+
+    /* BARRA INFERIOR FIJA (MODELO DE REFERENCIA EN AZUL + VERDE) */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1.5px solid var(--border);
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+      z-index: 35;
+      box-shadow: 0 -4px 16px rgba(0, 45, 114, 0.08);
+    }
+
+    .bottom-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .btn-wa-bar {
       border: none;
       border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 700;
+      padding: 12px 8px;
+      background: linear-gradient(135deg, var(--green-1), var(--green-2));
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 87, 184, 0.28);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.15;
+      text-align: center;
     }
 
-    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
-
-    .actions-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+    .btn-pdf-bar {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 8px;
+      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 87, 184, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.15;
+      text-align: center;
     }
 
+    .btn-wa-bar:disabled, .btn-pdf-bar:disabled { opacity: 0.65; cursor: wait; }
+
+    /* REGISTROS */
     .btn-secondary {
       border: 1.5px solid var(--border);
-      background: #fff;
+      background: #FFFFFF;
       color: var(--polar-navy);
       border-radius: 10px;
       padding: 9px 6px;
@@ -338,31 +638,20 @@
       justify-content: center;
       gap: 4px;
     }
-
-    .btn-wa {
-      background: #E8F8EE;
-      color: #128C4A;
-      border-color: #9EE0B8;
-    }
-
-    .btn-pdf {
-      background: #EEF4FC;
-      color: var(--polar-navy);
-      border-color: #BCD3EE;
-    }
+    .btn-secondary.wa { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .btn-secondary.pdf { background: #EAF2FB; color: var(--polar-navy); border-color: #B7D0EE; }
 
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 7px;
+      margin-bottom: 11px;
     }
-
     .kpi {
-      background: #F8FAFC;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 6px;
+      padding: 8px 4px;
       text-align: center;
     }
     .kpi .num { font-size: 18px; font-weight: 800; color: var(--polar-navy); }
@@ -371,20 +660,13 @@
     .kpi.warn .num { color: var(--warn-text); }
     .kpi.err .num { color: var(--err-text); }
 
-    .filters {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
     .record-item {
       border: 1px solid var(--border);
       border-left: 4px solid var(--polar-blue);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
-      background: #fff;
+      background: #FFFFFF;
     }
     .record-item.estatus-ok { border-left-color: #16A34A; }
     .record-item.estatus-warn { border-left-color: #D97706; }
@@ -395,152 +677,136 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
-
-    .record-id { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .record-id { font-size: 10.5px; font-weight: 700; color: var(--hint); }
     .record-line { font-size: 14px; font-weight: 800; color: var(--polar-navy); }
 
     .badge {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 999px;
       white-space: nowrap;
+      display: inline-block;
     }
     .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
     .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
     .badge-err { background: var(--err-bg); color: var(--err-text); }
-    .badge-pending { background: #E2E8F0; color: #334155; margin-left: 4px; }
+    .badge-pending { background: #FEF3C7; color: #92400E; margin-left: 4px; }
 
-    .record-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .record-mat {
+      background: #EAF2FB;
+      border: 1px solid #C8DDF5;
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin: 6px 0;
+      font-size: 12px;
+      color: var(--polar-navy);
+      font-weight: 700;
+    }
+    .record-meta { font-size: 12px; color: var(--muted); line-height: 1.48; }
     .record-obs {
       margin-top: 6px;
-      padding: 7px 9px;
-      background: #F8FAFC;
+      padding: 6px 9px;
+      background: var(--surface-soft);
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text);
     }
-
-    .hidden { display: none !important; }
+    .record-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .drive-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--polar-blue);
+      background: #EAF2FB;
+      border: 1px solid #BDD4F0;
+      padding: 4px 8px;
+      border-radius: 7px;
+      text-decoration: none;
+    }
 
     .empty {
       text-align: center;
       color: var(--muted);
-      padding: 26px 12px;
+      padding: 24px 10px;
       font-size: 13px;
     }
 
+    .hidden { display: none !important; }
+
+    /* MODALES */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(16, 42, 67, 0.55);
+      background: rgba(16, 42, 67, 0.6);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: #fff;
+      background: #FFFFFF;
       width: 100%;
       max-width: 480px;
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
     }
-    .modal h2 { margin: 0 0 8px; font-size: 17px; color: var(--polar-navy); }
+    .modal h2 { margin: 0 0 8px; font-size: 16.5px; color: var(--polar-navy); }
     .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
 
+    .img-preview-box {
+      max-width: 94vw;
+      max-height: 86vh;
+      background: #0F172A;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .img-preview-box img {
+      max-width: 100%;
+      max-height: 74vh;
+      border-radius: 8px;
+    }
+
+    /* TOAST */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%) translateY(90px);
       background: var(--polar-navy);
-      color: #fff;
-      padding: 11px 16px;
+      color: #FFFFFF;
+      padding: 10px 16px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 8px 20px rgba(0, 45, 114, 0.35);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 45, 114, 0.36);
       transition: transform 0.25s ease;
-      z-index: 60;
+      z-index: 75;
       max-width: 92vw;
       text-align: center;
+      pointer-events: none;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
-
-    #captureArea {
-      position: fixed;
-      left: -9999px;
-      top: 0;
-      width: 600px;
-      background: #FFFFFF;
-      border: 2px solid var(--polar-navy);
-      border-radius: 14px;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .cap-header {
-      background: linear-gradient(135deg, #002D72 0%, #0057B8 75%, #0095D9 100%);
-      color: #fff;
-      padding: 18px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cap-body { padding: 20px 22px; }
-    .cap-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .cap-box {
-      background: #F4F7FB;
-      border: 1px solid #D9E2EC;
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .cap-box small { display: block; font-size: 11px; color: #52677D; font-weight: 700; text-transform: uppercase; }
-    .cap-box span { display: block; font-size: 15px; color: #102A43; font-weight: 700; margin-top: 3px; }
-    .cap-status {
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 15px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-    .cap-obs {
-      background: #F8FAFC;
-      border: 1px solid #D9E2EC;
-      border-radius: 10px;
-      padding: 12px;
-      min-height: 64px;
-      font-size: 14px;
-      color: #102A43;
-      white-space: pre-wrap;
-    }
-    .cap-footer {
-      border-top: 1px solid #E2E8F0;
-      padding: 10px 22px;
-      font-size: 11px;
-      color: #64748B;
-      display: flex;
-      justify-content: space-between;
-      background: #F8FAFC;
-    }
 
     footer.app-footer {
       text-align: center;
       font-size: 11px;
       color: var(--muted);
-      margin-top: 10px;
+      margin-top: 6px;
       padding: 0 12px;
     }
   </style>
@@ -550,17 +816,24 @@
   <header class="app-header">
     <div class="header-top">
       <div class="brand">
-        <div class="brand-icon">🔵</div>
+        <div class="brand-icon">📦</div>
         <div>
           <h1>Inspección de Empaque</h1>
-          <p>Codificación y Sellado · Base Google Sheets</p>
+          <p>Ensacadoras 1 y 2 · Procría</p>
         </div>
       </div>
-      <div class="header-actions">
-        <span class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">En línea</span></span>
-        <button id="btnConfig" class="icon-btn" title="Configurar URL de Google Sheets">⚙️</button>
+      <div class="header-pills">
+        <span class="ver-pill">v3.0</span>
+        <span id="statusPill" class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">En línea</span></span>
+        <button id="btnConfig" class="icon-btn" type="button" title="Configurar URL">⚙️</button>
       </div>
     </div>
+
+    <div class="progress-row">
+      <span id="progressLabel" class="progress-label">📷 0/6</span>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+
     <nav class="tabs">
       <button id="tabForm" class="tab-btn active" type="button">➕ Nueva Inspección</button>
       <button id="tabList" class="tab-btn" type="button">📋 Registros</button>
@@ -569,89 +842,85 @@
 
   <main class="container">
     <div id="pendingBanner" class="banner">
-      <span>⚠️ <span id="pendingCount">0</span> registro(s) pendiente(s) por subir</span>
+      <span>⚠️ <span id="pendingCount">0</span> reporte(s) en cola sin subir</span>
       <button id="btnSyncPending" type="button">Sincronizar</button>
     </div>
 
+    <!-- VISTA FORMULARIO -->
     <section id="viewForm">
+      <!-- 1. DATOS GENERALES -->
       <div class="card">
-        <div class="clock-bar">
-          <span>Fecha y hora automática</span>
-          <strong id="clockDisplay">--/--/---- --:--</strong>
+        <div class="card-head">
+          <h2 class="card-title">1. Datos Generales del Turno</h2>
+          <span id="clockBadge" class="station-badge active">--:--</span>
         </div>
 
-        <form id="inspectionForm">
-          <div class="field">
-            <label>Turno</label>
-            <div class="seg-grid-2">
-              <button type="button" class="choice-btn turno-btn" data-value="6-18">☀️ 6-18 (Diurno)</button>
-              <button type="button" class="choice-btn turno-btn" data-value="18-6">🌙 18-6 (Nocturno)</button>
-            </div>
-            <input type="hidden" id="turnoValue" required>
+        <div class="grid-2 field">
+          <div>
+            <label for="fechaInput">Fecha <span class="req">*</span></label>
+            <input type="date" id="fechaInput" required>
           </div>
-
-          <div class="field">
-            <label for="analista">Analista / Operador</label>
-            <input type="text" id="analista" placeholder="Ej: Nombre y apellido" required autocomplete="name">
+          <div>
+            <label for="vencimientoInput">Vencimiento (3 meses) <span class="req">*</span></label>
+            <input type="date" id="vencimientoInput" required>
           </div>
+        </div>
 
-          <div class="field">
-            <label for="linea">Línea / Equipo / Silo</label>
-            <input type="text" id="linea" placeholder="Ej: Línea 1, Empacadora A, Codificadora 2..." required list="lineasSugeridas">
-            <datalist id="lineasSugeridas">
-              <option value="Línea 1">
-              <option value="Línea 2">
-              <option value="Línea 3">
-              <option value="Empacadora">
-              <option value="Codificadora">
-              <option value="Selladora">
-            </datalist>
+        <div class="grid-2 field">
+          <div>
+            <label for="turnoSelect">Turno <span class="req">*</span></label>
+            <select id="turnoSelect" required>
+              <option value="6-18">6-18 (Diurno)</option>
+              <option value="18-6">18-6 (Nocturno)</option>
+            </select>
           </div>
-
-          <div class="field">
-            <label>Tipo de Inspección (marca una o varias)</label>
-            <div class="seg-grid-3">
-              <button type="button" class="choice-btn tipo-chip active" data-value="Empaque">📦 Empaque</button>
-              <button type="button" class="choice-btn tipo-chip" data-value="Codificación">🏷️ Codificación</button>
-              <button type="button" class="choice-btn tipo-chip" data-value="Sellado">🔒 Sellado</button>
-            </div>
+          <div>
+            <label for="analista">Nombre del Analista <span class="req">*</span></label>
+            <input type="text" id="analista" placeholder="Nombre y apellido" required autocomplete="name">
           </div>
+        </div>
+      </div>
 
-          <div class="field">
-            <label>Estatus</label>
-            <div class="seg-grid-3">
-              <button type="button" class="choice-btn estatus-btn active" data-value="Conforme">✅ Conforme</button>
-              <button type="button" class="choice-btn estatus-btn" data-value="Con Observación">⚠️ Observación</button>
-              <button type="button" class="choice-btn estatus-btn" data-value="No Conforme">❌ No Conforme</button>
-            </div>
-            <input type="hidden" id="estatusValue" value="Conforme" required>
+      <!-- ENSACADORA 1 -->
+      <div class="card" id="cardEnsacadora1">
+        <div class="card-head">
+          <h2 class="card-title">Ensacadora 1</h2>
+          <div class="head-actions">
+            <button type="button" class="btn-add-sku" onclick="addSku(1)">+ SKU</button>
+            <span id="badgeEns1" class="station-badge">Inactiva • 0/3</span>
           </div>
+        </div>
+        <div id="skusEns1"></div>
+      </div>
 
-          <div class="field">
-            <label for="observaciones">Observaciones</label>
-            <textarea id="observaciones" placeholder="Detalla lote, nitidez del código, estado del sellado o cualquier novedad..."></textarea>
+      <!-- ENSACADORA 2 -->
+      <div class="card" id="cardEnsacadora2">
+        <div class="card-head">
+          <h2 class="card-title">Ensacadora 2</h2>
+          <div class="head-actions">
+            <button type="button" class="btn-add-sku" onclick="addSku(2)">+ SKU</button>
+            <span id="badgeEns2" class="station-badge">Inactiva • 0/3</span>
           </div>
-
-          <button id="btnSubmit" class="btn-primary" type="submit">💾 Guardar en Google Sheets</button>
-
-          <div class="actions-row">
-            <button id="btnWaCurrent" type="button" class="btn-secondary btn-wa">💬 WhatsApp</button>
-            <button id="btnPngCurrent" type="button" class="btn-secondary btn-pdf">🖼️ Imagen PNG</button>
-            <button id="btnPdfCurrent" type="button" class="btn-secondary btn-pdf">📄 Exportar PDF</button>
-          </div>
-        </form>
+        </div>
+        <div id="skusEns2"></div>
       </div>
 
       <div id="lastSavedCard" class="card hidden">
-        <div style="font-size:13px;font-weight:700;color:var(--ok-text);margin-bottom:6px;">
-          ✅ Último registro procesado
+        <div style="font-size:13px;font-weight:800;color:var(--ok-text);margin-bottom:5px;">
+          ✅ Último reporte procesado
         </div>
-        <div id="lastSavedSummary" style="font-size:13px;color:var(--muted);"></div>
+        <div id="lastSavedSummary" style="font-size:12.5px;color:var(--muted);line-height:1.5;"></div>
       </div>
     </section>
 
+    <!-- VISTA REGISTROS -->
     <section id="viewList" class="hidden">
       <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Historial en Google Sheets</h2>
+          <span id="recordsCountChip" class="station-badge active">0 reg.</span>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi"><div id="kpiTotal" class="num">0</div><div class="lbl">Total</div></div>
           <div class="kpi ok"><div id="kpiOk" class="num">0</div><div class="lbl">Conforme</div></div>
@@ -659,24 +928,29 @@
           <div class="kpi err"><div id="kpiErr" class="num">0</div><div class="lbl">No Conf.</div></div>
         </div>
 
-        <div class="filters">
+        <div class="grid-3 field">
           <select id="filterTurno">
-            <option value="">Todos los turnos</option>
-            <option value="6-18">Turno 6-18</option>
-            <option value="18-6">Turno 18-6</option>
+            <option value="">Todos turnos</option>
+            <option value="6-18">6-18</option>
+            <option value="18-6">18-6</option>
+          </select>
+          <select id="filterEnsacadora">
+            <option value="">Ensac. 1 y 2</option>
+            <option value="Ensacadora 1">Ensacadora 1</option>
+            <option value="Ensacadora 2">Ensacadora 2</option>
           </select>
           <select id="filterEstatus">
-            <option value="">Todos los estatus</option>
+            <option value="">Estatus</option>
             <option value="Conforme">✅ Conforme</option>
-            <option value="Con Observación">⚠️ Con Observación</option>
-            <option value="No Conforme">❌ No Conforme</option>
+            <option value="Con Observación">⚠️ Observación</option>
+            <option value="No Conforme">❌ No Conf.</option>
           </select>
         </div>
 
-        <div class="actions-row" style="margin-top:0;margin-bottom:12px;">
+        <div class="grid-3 field" style="margin-bottom:12px;">
           <button id="btnRefreshList" type="button" class="btn-secondary">🔄 Actualizar</button>
-          <button id="btnWaSummary" type="button" class="btn-secondary btn-wa">💬 Resumen WA</button>
-          <button id="btnExportListPdf" type="button" class="btn-secondary btn-pdf">📄 PDF Tabla</button>
+          <button id="btnWaSummary" type="button" class="btn-secondary wa">💬 Resumen WA</button>
+          <button id="btnExportListPdf" type="button" class="btn-secondary pdf">📄 PDF Tabla</button>
         </div>
 
         <div id="recordsList">
@@ -684,52 +958,44 @@
         </div>
       </div>
     </section>
+
+    <footer class="app-footer">
+      Empresas Polar · Inspección de Empaque, Codificación y Sellado · v3.0
+    </footer>
   </main>
 
-  <footer class="app-footer">
-    Empresas Polar · Control de Empaque, Codificación y Sellado · v1.0
-  </footer>
+  <!-- INPUT DE CÁMARA OCULTO (REUTILIZABLE) -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
 
+  <!-- BARRA INFERIOR FIJA -->
+  <div id="bottomBar" class="bottom-bar">
+    <div class="bottom-inner">
+      <button id="btnWaImages" type="button" class="btn-wa-bar">💬 Imágenes<br>WhatsApp</button>
+      <button id="btnPdfCloud" type="button" class="btn-pdf-bar">📄 PDF + Nube</button>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN -->
   <div id="configModal" class="modal-backdrop">
     <div class="modal">
       <h2>🔗 Conexión Google Sheets</h2>
-      <p>Pega aquí la URL de implementación de tu Web App de Google Apps Script (termina en <code>/exec</code>). Se guarda en este dispositivo.</p>
+      <p>Pega aquí la URL de implementación de tu Web App de Google Apps Script (termina en <code>/exec</code>).</p>
       <div class="field">
         <label for="scriptUrlInput">URL de Apps Script</label>
         <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
       </div>
-      <div class="seg-grid-2">
+      <div class="grid-2">
         <button id="btnCloseConfig" type="button" class="btn-secondary">Cancelar</button>
-        <button id="btnSaveConfig" type="button" class="btn-primary" style="padding:10px;">Guardar URL</button>
+        <button id="btnSaveConfig" type="button" class="btn-pdf-bar" style="padding:10px;">Guardar URL</button>
       </div>
     </div>
   </div>
 
-  <div id="captureArea">
-    <div class="cap-header">
-      <div>
-        <div style="font-size:18px;font-weight:800;">REPORTE DE INSPECCIÓN</div>
-        <div style="font-size:12px;opacity:0.9;">Empaque, Codificación y Sellado</div>
-      </div>
-      <div style="text-align:right;font-size:12px;font-weight:700;">
-        <div id="capId">INS-</div>
-        <div id="capFecha">--</div>
-      </div>
-    </div>
-    <div class="cap-body">
-      <div id="capStatus" class="cap-status">✅ Conforme</div>
-      <div class="cap-grid">
-        <div class="cap-box"><small>Turno</small><span id="capTurno">-</span></div>
-        <div class="cap-box"><small>Analista / Operador</small><span id="capAnalista">-</span></div>
-        <div class="cap-box"><small>Línea / Equipo / Silo</small><span id="capLinea">-</span></div>
-        <div class="cap-box"><small>Tipo de Inspección</small><span id="capTipo">-</span></div>
-      </div>
-      <div style="font-size:11px;font-weight:700;color:#52677D;text-transform:uppercase;margin-bottom:5px;">Observaciones</div>
-      <div id="capObs" class="cap-obs">Sin observaciones registradas.</div>
-    </div>
-    <div class="cap-footer">
-      <span>Empresas Polar · Base de Datos en Google Sheets</span>
-      <span>Versión 1.0</span>
+  <!-- MODAL VISTA AMPLIADA DE FOTO -->
+  <div id="photoModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="img-preview-box">
+      <img id="photoModalImg" src="" alt="Vista previa">
+      <button type="button" class="btn-secondary" style="width:100%;" onclick="document.getElementById('photoModal').classList.remove('open')">Cerrar vista</button>
     </div>
   </div>
 
@@ -738,24 +1004,82 @@
   <script>
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyIUpQkgUrhdQvnHuS2mlXuGZmVI_FJ4IBH9ZzGIvbC2agThJiilU25fUHAJGTKBDTTqQ/exec';
     const TZ = 'America/Caracas';
+    const MESES_VENCIMIENTO = 3;
+    const BASE_PHOTOS_PER_SKU = 3;
+
+    // Catálogo validado de 19 materiales Procría (sincronizado con pestaña Materiales en Sheets)
+    const DEFAULT_MATERIALES = [
+      { codigo: 'A263', material: 'PROCRÍA MULTIPOLLOS G/SC 20KG X 1UN', lote: '5' },
+      { codigo: 'A265', material: 'PROCRÍA MULTIPOLLOS G/SC 35KG X 1UN', lote: '2' },
+      { codigo: 'A266', material: 'PROCRÍA MULTIPONEDORAS G/SC 20KG X 1 UN', lote: '3' },
+      { codigo: 'A267', material: 'PROCRÍA MULTIPONEDORAS G/SC 35KG X 1 UN', lote: '3' },
+      { codigo: 'A431', material: 'PROCRÍA CRECIMIENTO PORCINO G/SC 40KG X 1 UN', lote: '4' },
+      { codigo: 'A433', material: 'PROCRÍA ENGORDE PORCINO G/SC 40KG X 1 UN', lote: '1' },
+      { codigo: 'A439', material: 'PROCRÍA MULTICERDOS G/SC 20KG X 1 UN', lote: '5' },
+      { codigo: 'A441', material: 'PROCRÍA MULTICERDOS G/SC 35KG X 1 UN', lote: '5' },
+      { codigo: 'A443', material: 'PROCRÍA MEZCLA BASE CERDOS G/SC 40KG X 1 UN', lote: '1' },
+      { codigo: 'A502', material: 'PROCRÍA GALOPE FORTALEZA G/SC 40KG X 1 UN', lote: '1' },
+      { codigo: 'A674', material: 'PROCRÍA INICIADOR TERNERO G/SC 40KG X 1 UN', lote: '5' },
+      { codigo: 'A676', material: 'PROCRÍA MAUTES Y NOVILLOS G/SC 40KG X 1 UN', lote: '3' },
+      { codigo: 'A680', material: 'PROCRÍA VACUNO EN GENERAL G/SC 35KG X 1 UN', lote: '1' },
+      { codigo: 'A684', material: 'PROCRÍA BUFALAS LECHERAS 17% G/SC 35KG X 1 UN', lote: '1' },
+      { codigo: 'A687', material: 'PROCRÍA VACAS LECHERAS 18% G/SC 35KG X 1 UN', lote: '1' },
+      { codigo: 'A693', material: 'PROCRÍA TOROS DE CEBA G/SC 40KG X 1 UN', lote: '2' },
+      { codigo: 'A696', material: 'PROCRÍA VACAS LECHERAS 16% G/SC 20KG X 1 UN', lote: '1' },
+      { codigo: 'A698', material: 'PROCRÍA MEZCLA BASE RUMIANTES G/SC 40KG X 1 UN', lote: '1' },
+      { codigo: 'A699', material: 'PROCRÍA VACAS LECHERAS 20% G/SC 30KG X 1 UN', lote: '1' }
+    ];
+
     const STORE_KEYS = {
       url: 'insp_empaque_script_url',
-      pending: 'insp_empaque_pending_queue',
       analyst: 'insp_empaque_last_analyst',
-      cache: 'insp_empaque_cached_records'
+      cache: 'insp_empaque_cached_records',
+      materials: 'insp_empaque_materials_cache'
     };
 
-    let allRecords = [];
-    let lastRecord = null;
-
     const $ = id => document.getElementById(id);
+
+    let materiales = loadCachedMaterials();
+    let allRecords = [];
+    let pendingCount = 0;
+    let skuUidCounter = 1;
+    let cameraTarget = null; // { ens, skuId, isExtra }
+
+    // Estado exacto para solo Ensacadora 1 y Ensacadora 2
+    const stations = {
+      1: [createSku()],
+      2: [createSku()]
+    };
+
+    function createSku() {
+      return {
+        uid: 'sku_' + (skuUidCounter++),
+        of: '',
+        silo: '',
+        codigo: '',
+        material: '',
+        lote: '',
+        tipos: ['Empaque', 'Codificación', 'Sellado'],
+        estatus: 'Conforme',
+        observaciones: '',
+        photos: [] // { id, label, isExtra, dataUrl }
+      };
+    }
+
+    function loadCachedMaterials() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEYS.materials) || '[]');
+        if (Array.isArray(raw) && raw.length > 0) return raw;
+      } catch {}
+      return DEFAULT_MATERIALES.slice();
+    }
 
     function getScriptUrl() {
       return (localStorage.getItem(STORE_KEYS.url) || DEFAULT_SCRIPT_URL || '').trim();
     }
 
-    function escapeHtml(value) {
-      return String(value ?? '')
+    function escapeHtml(v) {
+      return String(v ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -763,7 +1087,7 @@
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(msg, ms = 2800) {
+    function showToast(msg, ms = 3000) {
       const el = $('toast');
       el.textContent = msg;
       el.classList.add('show');
@@ -790,40 +1114,33 @@
         year: p.year,
         month: p.month,
         day: p.day,
-        hour: hour,
+        hour,
         minute: p.minute,
         second: p.second,
-        isoSheet: `${p.year}-${p.month}-${p.day} ${hour}:${p.minute}`,
+        isoDate: `${p.year}-${p.month}-${p.day}`,
         display: `${p.day}/${p.month}/${p.year} ${hour}:${p.minute}`,
-        id: `INS-${p.year}${p.month}${p.day}-${hour}${p.minute}${p.second}`
+        stampId: `${p.year}${p.month}${p.day}-${hour}${p.minute}${p.second}`
       };
     }
 
-    function updateClockAndDefaultShift(initShift = false) {
-      const dt = getLocalDateParts();
-      $('clockDisplay').textContent = dt.display;
-      if (initShift) {
-        const h = parseInt(dt.hour, 10);
-        setTurno(h >= 6 && h < 18 ? '6-18' : '18-6');
-      }
+    function addMonthsIso(isoDate, months) {
+      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      const d = parseInt(m[3], 10);
+      const total = (y * 12 + (mo - 1)) + months;
+      const ty = Math.floor(total / 12);
+      const tm = (total % 12) + 1;
+      const maxDay = new Date(Date.UTC(ty, tm, 0)).getUTCDate();
+      const td = Math.min(d, maxDay);
+      return `${ty}-${String(tm).padStart(2, '0')}-${String(td).padStart(2, '0')}`;
     }
 
-    function setTurno(val) {
-      $('turnoValue').value = val;
-      document.querySelectorAll('.turno-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.value === val);
-      });
-    }
-
-    function setEstatus(val) {
-      $('estatusValue').value = val;
-      document.querySelectorAll('.estatus-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.value === val);
-      });
-    }
-
-    function getSelectedTipos() {
-      return Array.from(document.querySelectorAll('.tipo-chip.active')).map(b => b.dataset.value);
+    function formatDisplayDate(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return String(iso || '-');
+      return `${m[3]}/${m[2]}/${m[1]}`;
     }
 
     function statusEmoji(estatus) {
@@ -832,275 +1149,527 @@
       return '❌';
     }
 
+    function updateClockAndDefaults(initAll = false) {
+      const dt = getLocalDateParts();
+      $('clockBadge').textContent = `${dt.hour}:${dt.minute}`;
+      if (initAll) {
+        $('fechaInput').value = dt.isoDate;
+        $('vencimientoInput').value = addMonthsIso(dt.isoDate, MESES_VENCIMIENTO);
+        const h = parseInt(dt.hour, 10);
+        $('turnoSelect').value = h >= 6 && h < 18 ? '6-18' : '18-6';
+      }
+    }
+
+    /* ================= INDEXEDDB PARA COLA OFFLINE CON FOTOS ================= */
+    const DB_NAME = 'insp_empaque_db_v3';
+    const DB_STORE = 'pending_reports';
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'reportId' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAll() {
+      try {
+        const db = await openDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    async function dbPut(record) {
+      const db = await openDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(reportId) {
+      const db = await openDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(reportId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function refreshPendingBanner() {
+      const list = await dbGetAll();
+      pendingCount = list.length;
+      $('pendingCount').textContent = pendingCount;
+      $('pendingBanner').classList.toggle('show', pendingCount > 0);
+    }
+
     function updateConnectionUI() {
       const online = navigator.onLine;
+      $('statusPill').classList.toggle('offline', !online);
       $('statusDot').classList.toggle('offline', !online);
-      $('statusText').textContent = online ? 'En línea' : 'Sin conexión';
-      const pending = getPendingQueue();
-      $('pendingCount').textContent = pending.length;
-      $('pendingBanner').classList.toggle('show', pending.length > 0);
+      $('statusText').textContent = online ? 'En línea' : 'Sin red';
     }
 
-    function getPendingQueue() {
-      try {
-        return JSON.parse(localStorage.getItem(STORE_KEYS.pending) || '[]');
-      } catch { return []; }
+    /* ================= RENDER DE ENSACADORA 1 Y 2 ================= */
+    function isSkuStarted(sku) {
+      return Boolean(
+        sku.of.trim() ||
+        sku.silo.trim() ||
+        sku.codigo.trim() ||
+        sku.material.trim() ||
+        sku.lote.trim() ||
+        sku.observaciones.trim() ||
+        sku.photos.length > 0
+      );
     }
 
-    function setPendingQueue(list) {
-      localStorage.setItem(STORE_KEYS.pending, JSON.stringify(list));
-      updateConnectionUI();
-    }
+    function updateProgressAndBadges() {
+      let totalPhotos = 0;
+      let totalTarget = 0;
 
-    function buildRecordFromForm(includeNewId = true) {
-      const dt = getLocalDateParts();
-      const tipos = getSelectedTipos();
-      return {
-        id: includeNewId ? dt.id : (lastRecord?.id || dt.id),
-        fechaHora: dt.isoSheet,
-        turno: $('turnoValue').value || '6-18',
-        analista: $('analista').value.trim(),
-        linea: $('linea').value.trim(),
-        tipoInspeccion: tipos.length ? tipos.join(', ') : 'Empaque',
-        estatus: $('estatusValue').value || 'Conforme',
-        observaciones: $('observaciones').value.trim()
-      };
-    }
+      [1, 2].forEach(ens => {
+        const skus = stations[ens];
+        const ensPhotos = skus.reduce((sum, s) => sum + s.photos.length, 0);
+        const ensTarget = skus.length * BASE_PHOTOS_PER_SKU;
+        const anyStarted = skus.some(isSkuStarted);
 
-    async function postRecord(record) {
-      const url = getScriptUrl();
-      if (!url) throw new Error('NO_URL');
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(record)
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'Error en Google Sheets');
-      return json;
-    }
+        totalPhotos += ensPhotos;
+        totalTarget += ensTarget;
 
-    async function handleSave(e) {
-      e.preventDefault();
-      const record = buildRecordFromForm(true);
-      if (!record.analista || !record.linea) {
-        showToast('Completa analista y línea/equipo.');
-        return;
-      }
-      localStorage.setItem(STORE_KEYS.analyst, record.analista);
-
-      const url = getScriptUrl();
-      if (!url) {
-        const q = getPendingQueue();
-        q.push(record);
-        setPendingQueue(q);
-        lastRecord = record;
-        showLastSaved(record, 'Guardado localmente (configura la URL en ⚙️ para subir a Sheets)');
-        $('configModal').classList.add('open');
-        return;
-      }
-
-      const btn = $('btnSubmit');
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
-
-      try {
-        if (!navigator.onLine) throw new Error('OFFLINE');
-        await postRecord(record);
-        lastRecord = record;
-        allRecords = [record, ...allRecords.filter(r => r.id !== record.id)];
-        localStorage.setItem(STORE_KEYS.cache, JSON.stringify(allRecords));
-        showLastSaved(record, 'Guardado en Google Sheets');
-        showToast('✅ Registro guardado en Google Sheets');
-        $('observaciones').value = '';
-      } catch (err) {
-        const q = getPendingQueue();
-        q.push(record);
-        setPendingQueue(q);
-        lastRecord = record;
-        showLastSaved(record, 'Guardado en cola local (pendiente por sincronizar)');
-        showToast('⚠️ Sin envío directo. Quedó pendiente para sincronizar.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '💾 Guardar en Google Sheets';
-      }
-    }
-
-    function showLastSaved(rec, note) {
-      $('lastSavedCard').classList.remove('hidden');
-      $('lastSavedSummary').innerHTML =
-        `<strong>${escapeHtml(rec.id)}</strong> · ${escapeHtml(rec.fechaHora)}<br>` +
-        `${statusEmoji(rec.estatus)} ${escapeHtml(rec.estatus)} | Turno ${escapeHtml(rec.turno)} | ${escapeHtml(rec.linea)}<br>` +
-        `<em>${escapeHtml(note)}</em>`;
-    }
-
-    async function syncPendingQueue() {
-      const url = getScriptUrl();
-      if (!url) {
-        $('configModal').classList.add('open');
-        showToast('Configura primero la URL de Apps Script');
-        return;
-      }
-      const queue = getPendingQueue();
-      if (!queue.length) return;
-
-      const btn = $('btnSyncPending');
-      btn.disabled = true;
-      btn.textContent = 'Subiendo...';
-
-      const remaining = [];
-      let synced = 0;
-      for (const rec of queue) {
-        try {
-          await postRecord(rec);
-          synced++;
-        } catch {
-          remaining.push(rec);
+        const badge = $(`badgeEns${ens}`);
+        badge.classList.remove('active', 'done');
+        if (ensPhotos >= ensTarget && ensTarget > 0) {
+          badge.classList.add('done');
+          badge.textContent = `Lista • ${ensPhotos}/${ensTarget}`;
+        } else if (anyStarted) {
+          badge.classList.add('active');
+          badge.textContent = `Activa • ${ensPhotos}/${ensTarget}`;
+        } else {
+          badge.textContent = `Inactiva • 0/${ensTarget}`;
         }
-      }
-      setPendingQueue(remaining);
-      btn.disabled = false;
-      btn.textContent = 'Sincronizar';
-      showToast(remaining.length === 0
-        ? `✅ ${synced} registro(s) sincronizado(s)`
-        : `Subidos ${synced}, pendientes ${remaining.length}`);
-      if (synced > 0) fetchRecords();
+      });
+
+      const pct = totalTarget > 0 ? Math.min(100, Math.round((totalPhotos / totalTarget) * 100)) : 0;
+      $('progressLabel').textContent = `📷 ${totalPhotos}/${totalTarget}`;
+      $('progressFill').style.width = `${pct}%`;
     }
 
-    async function fetchRecords() {
-      const url = getScriptUrl();
-      const pending = getPendingQueue().map(r => ({ ...r, _pending: true }));
-      if (!url) {
-        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
-        renderRecords([...pending, ...allRecords]);
-        showToast('Configura la URL en ⚙️ para consultar Sheets');
-        return;
-      }
-      $('recordsList').innerHTML = '<div class="empty">Cargando desde Google Sheets...</div>';
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Error al leer Sheets');
-        allRecords = Array.isArray(json.records) ? json.records : [];
-        localStorage.setItem(STORE_KEYS.cache, JSON.stringify(allRecords));
-        renderRecords([...pending, ...allRecords]);
-      } catch {
-        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
-        renderRecords([...pending, ...allRecords]);
-        showToast('Mostrando copia local (no se pudo conectar)');
-      }
+    function buildMaterialOptions(selectedCode) {
+      const opts = ['<option value="">Seleccionar material...</option>'];
+      materiales.forEach(m => {
+        const sel = m.codigo === selectedCode ? ' selected' : '';
+        opts.push(`<option value="${escapeHtml(m.codigo)}"${sel}>${escapeHtml(m.codigo)} — ${escapeHtml(m.material)} (Lote ${escapeHtml(m.lote)})</option>`);
+      });
+      return opts.join('');
     }
 
-    function getFilteredRecords() {
-      const pending = getPendingQueue().map(r => ({ ...r, _pending: true }));
-      const merged = [...pending, ...allRecords.filter(r => !pending.some(p => p.id === r.id))];
-      const t = $('filterTurno').value;
-      const s = $('filterEstatus').value;
-      return merged.filter(r => (!t || r.turno === t) && (!s || r.estatus === s));
-    }
+    function renderStation(ens) {
+      const container = $(`skusEns${ens}`);
+      const skus = stations[ens];
 
-    function renderRecords(sourceList) {
-      const list = sourceList || getFilteredRecords();
-      const t = $('filterTurno').value;
-      const s = $('filterEstatus').value;
-      const filtered = list.filter(r => (!t || r.turno === t) && (!s || r.estatus === s));
+      container.innerHTML = skus.map((sku, idx) => {
+        const baseCount = sku.photos.filter(p => !p.isExtra).length;
+        const isBaseFull = baseCount >= BASE_PHOTOS_PER_SKU;
+        const showRemove = skus.length > 1;
+        const hasMultiple = skus.length > 1;
 
-      $('kpiTotal').textContent = filtered.length;
-      $('kpiOk').textContent = filtered.filter(r => r.estatus === 'Conforme').length;
-      $('kpiWarn').textContent = filtered.filter(r => r.estatus === 'Con Observación').length;
-      $('kpiErr').textContent = filtered.filter(r => r.estatus === 'No Conforme').length;
+        const thumbsHtml = sku.photos.length
+          ? `<div class="thumb-grid">
+              ${sku.photos.map(p => `
+                <div class="thumb-card">
+                  <img src="${p.dataUrl}" alt="${escapeHtml(p.label)}" onclick="viewPhoto('${escapeHtml(p.dataUrl)}')">
+                  <span class="thumb-tag">${escapeHtml(p.label)}</span>
+                  <button type="button" class="thumb-del" onclick="removePhoto(${ens}, '${sku.uid}', '${p.id}')" title="Borrar foto">×</button>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
 
-      if (!filtered.length) {
-        $('recordsList').innerHTML = '<div class="empty">No hay registros para mostrar con estos filtros.</div>';
-        return;
-      }
-
-      $('recordsList').innerHTML = filtered.map((r, idx) => {
-        const cls = r.estatus === 'Conforme' ? 'ok' : (r.estatus === 'Con Observación' ? 'warn' : 'err');
-        const pendTag = r._pending ? '<span class="badge badge-pending">Pendiente</span>' : '';
         return `
-          <article class="record-item estatus-${cls}">
-            <div class="record-head">
-              <div>
-                <div class="record-id">${escapeHtml(r.id)} · ${escapeHtml(r.fechaHora)}</div>
-                <div class="record-line">${escapeHtml(r.linea)}</div>
+          <div class="sku-block" data-sku="${sku.uid}">
+            ${(hasMultiple || idx > 0) ? `
+              <div class="sku-head">
+                <span class="sku-label">SKU ${idx + 1} ${sku.codigo ? '· ' + escapeHtml(sku.codigo) : ''}</span>
+                ${showRemove ? `<button type="button" class="btn-remove-sku" onclick="removeSku(${ens}, '${sku.uid}')">× Quitar</button>` : ''}
               </div>
-              <div><span class="badge badge-${cls}">${statusEmoji(r.estatus)} ${escapeHtml(r.estatus)}</span>${pendTag}</div>
+            ` : ''}
+
+            <div class="grid-2 field">
+              <div>
+                <label>Orden de Fabricación <span class="req">*</span></label>
+                <input type="text" value="${escapeHtml(sku.of)}" placeholder="Ej. OF-045"
+                  oninput="updateSkuField(${ens}, '${sku.uid}', 'of', this.value)">
+              </div>
+              <div>
+                <label>Silo <span class="req">*</span></label>
+                <input type="text" value="${escapeHtml(sku.silo)}" placeholder="Ej. Silo 3"
+                  oninput="updateSkuField(${ens}, '${sku.uid}', 'silo', this.value)">
+              </div>
             </div>
-            <div class="record-meta">
-              <strong>Turno:</strong> ${escapeHtml(r.turno)} &nbsp;|&nbsp;
-              <strong>Analista:</strong> ${escapeHtml(r.analista)}<br>
-              <strong>Área:</strong> ${escapeHtml(r.tipoInspeccion)}
+
+            <div class="field">
+              <label>Material <span class="req">*</span></label>
+              <select onchange="selectSkuMaterial(${ens}, '${sku.uid}', this.value)">
+                ${buildMaterialOptions(sku.codigo)}
+              </select>
             </div>
-            ${r.observaciones ? `<div class="record-obs">${escapeHtml(r.observaciones)}</div>` : ''}
-            <div class="actions-row" style="margin-top:9px;">
-              <button type="button" class="btn-secondary btn-wa" onclick="shareRecordIndex(${idx}, 'wa')">💬 WA</button>
-              <button type="button" class="btn-secondary btn-pdf" onclick="shareRecordIndex(${idx}, 'png')">🖼️ PNG</button>
-              <button type="button" class="btn-secondary btn-pdf" onclick="shareRecordIndex(${idx}, 'pdf')">📄 PDF</button>
+
+            <div class="grid-2 field">
+              <div>
+                <label>Código</label>
+                <input type="text" id="cod_${sku.uid}" value="${escapeHtml(sku.codigo)}" placeholder="Auto" readonly>
+              </div>
+              <div>
+                <label>Lote <span class="req">*</span></label>
+                <input type="text" id="lot_${sku.uid}" value="${escapeHtml(sku.lote)}" placeholder="Auto / Editable"
+                  oninput="updateSkuField(${ens}, '${sku.uid}', 'lote', this.value)">
+              </div>
             </div>
-          </article>
+
+            <div class="photo-btns">
+              <button type="button" class="btn-photo-main ${isBaseFull ? 'full' : ''}" onclick="triggerCamera(${ens}, '${sku.uid}', ${isBaseFull})">
+                📷 ${isBaseFull ? `Fotos (${baseCount}/3)` : `Tomar Foto (${baseCount}/3)`}
+              </button>
+              <button type="button" class="btn-photo-extra" onclick="triggerCamera(${ens}, '${sku.uid}', true)">
+                + Foto Extra
+              </button>
+            </div>
+
+            ${thumbsHtml}
+
+            <details class="mini-details">
+              <summary>▾ Inspección (${escapeHtml(sku.estatus)}${sku.observaciones ? ' · Con obs.' : ''})</summary>
+              <div class="mini-details-body">
+                <div class="field">
+                  <label>Tipo de Inspección</label>
+                  <div class="grid-3">
+                    ${['Empaque', 'Codificación', 'Sellado'].map(tipo => `
+                      <button type="button" class="choice-btn tipo-chip ${sku.tipos.includes(tipo) ? 'active' : ''}"
+                        onclick="toggleSkuTipo(${ens}, '${sku.uid}', '${tipo}', this)">${tipo}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Estatus</label>
+                  <div class="grid-3">
+                    ${[
+                      ['Conforme', '✅ Conforme'],
+                      ['Con Observación', '⚠️ Observ.'],
+                      ['No Conforme', '❌ No Conf.']
+                    ].map(([val, lbl]) => `
+                      <button type="button" class="choice-btn estatus-btn ${sku.estatus === val ? 'active' : ''}"
+                        data-value="${val}" onclick="setSkuEstatus(${ens}, '${sku.uid}', '${val}')">${lbl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Observaciones</label>
+                  <textarea placeholder="Novedades de codificación, empaque o sellado..."
+                    oninput="updateSkuField(${ens}, '${sku.uid}', 'observaciones', this.value)">${escapeHtml(sku.observaciones)}</textarea>
+                </div>
+              </div>
+            </details>
+          </div>
         `;
       }).join('');
 
-      window._visibleRecords = filtered;
+      updateProgressAndBadges();
     }
 
-    window.shareRecordIndex = function (idx, mode) {
-      const rec = (window._visibleRecords || [])[idx];
-      if (!rec) return;
-      if (mode === 'wa') shareWhatsApp(rec);
-      if (mode === 'png') exportPng(rec);
-      if (mode === 'pdf') exportPdf(rec);
+    function findSku(ens, uid) {
+      return stations[ens].find(s => s.uid === uid) || null;
+    }
+
+    window.addSku = function (ens) {
+      stations[ens].push(createSku());
+      renderStation(ens);
+      showToast(`Nuevo SKU agregado en Ensacadora ${ens}`);
     };
 
-    function formatWhatsAppText(rec) {
-      return [
-        `🔵 *REPORTE DE INSPECCIÓN*`,
-        `_Empaque, Codificación y Sellado_`,
-        ``,
-        `🆔 *ID:* ${rec.id}`,
-        `📅 *Fecha/Hora:* ${rec.fechaHora}`,
-        `🕒 *Turno:* ${rec.turno}`,
-        `👤 *Analista:* ${rec.analista || 'N/D'}`,
-        `🏭 *Línea/Equipo:* ${rec.linea || 'N/D'}`,
-        `🔎 *Tipo:* ${rec.tipoInspeccion || 'N/D'}`,
-        `${statusEmoji(rec.estatus)} *Estatus:* ${rec.estatus}`,
-        `📝 *Observaciones:* ${rec.observaciones || 'Sin observaciones.'}`
-      ].join('\n');
+    window.removeSku = function (ens, uid) {
+      if (stations[ens].length <= 1) return;
+      stations[ens] = stations[ens].filter(s => s.uid !== uid);
+      renderStation(ens);
+    };
+
+    window.updateSkuField = function (ens, uid, field, value) {
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+      sku[field] = value;
+      updateProgressAndBadges();
+    };
+
+    window.selectSkuMaterial = function (ens, uid, codigo) {
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+      const mat = materiales.find(m => m.codigo === codigo);
+      if (mat) {
+        sku.codigo = mat.codigo;
+        sku.material = mat.material;
+        sku.lote = String(mat.lote || '');
+      } else {
+        sku.codigo = '';
+        sku.material = '';
+        sku.lote = '';
+      }
+      const codEl = $(`cod_${uid}`);
+      const lotEl = $(`lot_${uid}`);
+      if (codEl) codEl.value = sku.codigo;
+      if (lotEl) lotEl.value = sku.lote;
+      updateProgressAndBadges();
+    };
+
+    window.toggleSkuTipo = function (ens, uid, tipo, btn) {
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+      if (sku.tipos.includes(tipo)) {
+        if (sku.tipos.length === 1) return; // al menos 1 tipo
+        sku.tipos = sku.tipos.filter(t => t !== tipo);
+        btn.classList.remove('active');
+      } else {
+        sku.tipos.push(tipo);
+        btn.classList.add('active');
+      }
+    };
+
+    window.setSkuEstatus = function (ens, uid, val) {
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+      sku.estatus = val;
+      const block = document.querySelector(`[data-sku="${uid}"]`);
+      if (!block) return;
+      block.querySelectorAll('.estatus-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.value === val);
+      });
+      const sum = block.querySelector('summary');
+      if (sum) sum.textContent = `▾ Inspección (${val}${sku.observaciones ? ' · Con obs.' : ''})`;
+    };
+
+    /* ================= CAPTURA Y ESTAMPADO DE FOTOS ================= */
+    window.triggerCamera = function (ens, uid, isExtra) {
+      cameraTarget = { ens, uid, isExtra: Boolean(isExtra) };
+      const inp = $('cameraInput');
+      inp.value = '';
+      inp.click();
+    };
+
+    window.removePhoto = function (ens, uid, photoId) {
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+      sku.photos = sku.photos.filter(p => p.id !== photoId);
+      // Re-etiquetar ordenadamente
+      let b = 0, ex = 0;
+      sku.photos.forEach(p => {
+        if (!p.isExtra) { b++; p.label = `Foto ${b}`; }
+        else { ex++; p.label = `Extra ${ex}`; }
+      });
+      renderStation(ens);
+    };
+
+    window.viewPhoto = function (src) {
+      $('photoModalImg').src = src;
+      $('photoModal').classList.add('open');
+    };
+
+    $('cameraInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !cameraTarget) return;
+
+      const { ens, uid, isExtra } = cameraTarget;
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+
+      const idx = stations[ens].indexOf(sku) + 1;
+      const baseCount = sku.photos.filter(p => !p.isExtra).length;
+      const extraCount = sku.photos.filter(p => p.isExtra).length;
+      const markExtra = isExtra || baseCount >= BASE_PHOTOS_PER_SKU;
+      const label = markExtra ? `Extra ${extraCount + 1}` : `Foto ${baseCount + 1}`;
+
+      showToast('Estampando foto...');
+      try {
+        const dt = getLocalDateParts();
+        const dataUrl = await stampImageFile(file, {
+          fechaHora: `${formatDisplayDate($('fechaInput').value || dt.isoDate)} ${dt.hour}:${dt.minute}`,
+          vencimiento: formatDisplayDate($('vencimientoInput').value),
+          turno: $('turnoSelect').value,
+          analista: $('analista').value.trim() || 'Sin nombre',
+          ensacadora: `Ensacadora ${ens}`,
+          skuNum: `SKU ${idx}`,
+          of: sku.of.trim() || 'S/OF',
+          silo: sku.silo.trim() || 'S/Silo',
+          codigo: sku.codigo || '-',
+          lote: sku.lote.trim() || '-',
+          material: sku.material || 'Sin material',
+          estatus: sku.estatus,
+          label
+        });
+
+        sku.photos.push({
+          id: 'ph_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          label,
+          isExtra: markExtra,
+          dataUrl
+        });
+        renderStation(ens);
+        showToast(`📷 ${label} agregada en Ensacadora ${ens}`);
+      } catch {
+        showToast('No se pudo procesar la foto.');
+      }
+    });
+
+    function stampImageFile(file, meta) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('READ_ERR'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('IMG_ERR'));
+          img.onload = () => {
+            const MAX_W = 960;
+            const scale = img.width > MAX_W ? MAX_W / img.width : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // Banda inferior corporativa azul translúcida
+            const pad = Math.max(12, Math.round(w * 0.02));
+            const fontSize = Math.max(14, Math.round(w * 0.023));
+            const lineH = Math.round(fontSize * 1.38);
+            const matShort = meta.material.length > 46 ? meta.material.slice(0, 45) + '…' : meta.material;
+
+            const lines = [
+              `${meta.ensacadora} · ${meta.skuNum} (${meta.label})   |   ${meta.fechaHora}   |   Turno ${meta.turno}`,
+              `OF: ${meta.of}  •  Silo: ${meta.silo}  •  Cód: ${meta.codigo}  •  Lote: ${meta.lote}  •  Vence: ${meta.vencimiento}`,
+              `${matShort}   |   ${meta.analista}   |   ${meta.estatus}`
+            ];
+
+            const barH = lines.length * lineH + pad * 1.5;
+            ctx.fillStyle = 'rgba(0, 32, 82, 0.84)';
+            ctx.fillRect(0, h - barH, w, barH);
+            ctx.fillStyle = '#0095D9';
+            ctx.fillRect(0, h - barH, w, 4);
+
+            ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textBaseline = 'top';
+            lines.forEach((line, i) => {
+              ctx.fillText(line, pad, h - barH + pad * 0.75 + i * lineH, w - pad * 2);
+            });
+
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    function shareWhatsApp(rec) {
-      const text = encodeURIComponent(formatWhatsAppText(rec));
-      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+    /* ================= ARMAR REPORTE ACTIVO ================= */
+    function collectActiveReport(validateStrict = true) {
+      const dt = getLocalDateParts();
+      const fecha = $('fechaInput').value || dt.isoDate;
+      const vencimiento = $('vencimientoInput').value || addMonthsIso(fecha, MESES_VENCIMIENTO);
+      const turno = $('turnoSelect').value || '6-18';
+      const analista = $('analista').value.trim();
+
+      if (validateStrict && !analista) {
+        showToast('Ingresa el nombre del analista.');
+        $('analista').focus();
+        return null;
+      }
+
+      const items = [];
+      for (const ens of [1, 2]) {
+        const skus = stations[ens];
+        for (let i = 0; i < skus.length; i++) {
+          const s = skus[i];
+          if (!isSkuStarted(s)) continue;
+          if (validateStrict) {
+            if (!s.of.trim() || !s.silo.trim() || !s.material.trim() || !s.lote.trim()) {
+              showToast(`Completa OF, Silo, Material y Lote en Ensacadora ${ens} (SKU ${i + 1}).`);
+              return null;
+            }
+          }
+          items.push({
+            id: `INS-${dt.stampId}-E${ens}S${i + 1}`,
+            ensacadora: `Ensacadora ${ens}`,
+            skuNum: i + 1,
+            of: s.of.trim(),
+            silo: s.silo.trim(),
+            codigo: s.codigo.trim(),
+            material: s.material.trim(),
+            lote: s.lote.trim(),
+            tipoInspeccion: s.tipos.join(', ') || 'Empaque',
+            estatus: s.estatus || 'Conforme',
+            observaciones: s.observaciones.trim(),
+            photos: s.photos.map((p, pi) => ({
+              name: `E${ens}_SKU${i + 1}_${p.label.replace(/\s+/g, '')}_${dt.stampId}.jpg`,
+              label: p.label,
+              isExtra: p.isExtra,
+              dataUrl: p.dataUrl
+            }))
+          });
+        }
+      }
+
+      if (validateStrict && items.length === 0) {
+        showToast('Llena al menos una Ensacadora (OF, Silo, Material y Lote o foto).');
+        return null;
+      }
+
+      if (analista) localStorage.setItem(STORE_KEYS.analyst, analista);
+
+      return {
+        reportId: `REP-${dt.stampId}`,
+        fecha,
+        fechaHora: `${fecha} ${dt.hour}:${dt.minute}`,
+        fechaVencimiento: vencimiento,
+        turno,
+        analista,
+        items
+      };
     }
 
-    function shareWhatsAppSummary() {
-      const list = getFilteredRecords();
-      if (!list.length) return showToast('No hay registros para compartir.');
-      const ok = list.filter(r => r.estatus === 'Conforme').length;
-      const warn = list.filter(r => r.estatus === 'Con Observación').length;
-      const err = list.filter(r => r.estatus === 'No Conforme').length;
-      const turno = $('filterTurno').value || 'Todos';
-      const lines = [
-        `🔵 *RESUMEN DE INSPECCIONES*`,
-        `_Empaque, Codificación y Sellado_`,
-        `🕒 *Turno:* ${turno}`,
-        `📊 *Total:* ${list.length} | ✅ ${ok} | ⚠️ ${warn} | ❌ ${err}`,
-        ``,
-        ...list.slice(0, 12).map(r => `${statusEmoji(r.estatus)} ${r.linea} (${r.turno}) — ${r.analista}`)
-      ];
-      if (list.length > 12) lines.push(`...y ${list.length - 12} más en Google Sheets.`);
-      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    function dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(',');
+      const mime = (arr[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8 = new Uint8Array(n);
+      while (n--) u8[n] = bstr.charCodeAt(n);
+      return new File([u8], filename, { type: mime });
     }
 
-    async function shareOrDownload(blob, filename, title) {
+    async function shareOrDownloadBlob(blob, filename, title) {
       const file = new File([blob], filename, { type: blob.type });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: title });
-          return;
+          await navigator.share({ files: [file], title });
+          return true;
         } catch (err) {
-          if (err && err.name === 'AbortError') return;
+          if (err && err.name === 'AbortError') return false;
         }
       }
       const url = URL.createObjectURL(blob);
@@ -1111,229 +1680,587 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
+      return true;
     }
 
-    async function exportPng(rec) {
-      if (typeof html2canvas === 'undefined') {
-        showToast('Se requiere conexión inicial para cargar el generador PNG.');
+    /* ================= IMÁGENES WHATSAPP ================= */
+    function formatReportWhatsAppText(report) {
+      const lines = [
+        `🔵 *INSPECCIÓN DE EMPAQUE — PROCRÍA*`,
+        `📅 *Fecha:* ${formatDisplayDate(report.fecha)} | *Turno:* ${report.turno}`,
+        `👤 *Analista:* ${report.analista || 'N/D'}`,
+        `⏳ *Vencimiento (3 meses):* ${formatDisplayDate(report.fechaVencimiento)}`,
+        ``
+      ];
+      report.items.forEach(item => {
+        lines.push(`*${item.ensacadora} · SKU ${item.skuNum}*`);
+        lines.push(`• OF: ${item.of || '-'} | Silo: ${item.silo || '-'}`);
+        lines.push(`• ${item.codigo || '-'} — ${item.material || '-'} (Lote ${item.lote || '-'})`);
+        lines.push(`• ${statusEmoji(item.estatus)} ${item.estatus} | Fotos: ${item.photos.length}`);
+        if (item.observaciones) lines.push(`• Obs: ${item.observaciones}`);
+        lines.push(``);
+      });
+      return lines.join('\n').trim();
+    }
+
+    async function handleWhatsAppImages() {
+      const report = collectActiveReport(false);
+      if (!report || report.items.length === 0) {
+        showToast('Agrega al menos un SKU o foto antes de compartir.');
         return;
       }
-      $('capId').textContent = rec.id;
-      $('capFecha').textContent = rec.fechaHora;
-      $('capTurno').textContent = rec.turno;
-      $('capAnalista').textContent = rec.analista || 'N/D';
-      $('capLinea').textContent = rec.linea || 'N/D';
-      $('capTipo').textContent = rec.tipoInspeccion || 'N/D';
-      $('capObs').textContent = rec.observaciones || 'Sin observaciones registradas.';
 
-      const cs = $('capStatus');
-      cs.textContent = `${statusEmoji(rec.estatus)} ${rec.estatus}`;
-      if (rec.estatus === 'Conforme') {
-        cs.style.background = '#E6F6EC'; cs.style.color = '#0F6A36'; cs.style.border = '1px solid #7AD09B';
-      } else if (rec.estatus === 'Con Observación') {
-        cs.style.background = '#FFF5E0'; cs.style.color = '#945B00'; cs.style.border = '1px solid #F5C36B';
-      } else {
-        cs.style.background = '#FDECEC'; cs.style.color = '#A61B1B'; cs.style.border = '1px solid #F29B9B';
+      const files = [];
+      report.items.forEach(item => {
+        item.photos.forEach(p => files.push(dataUrlToFile(p.dataUrl, p.name)));
+      });
+      const text = formatReportWhatsAppText(report);
+
+      if (files.length > 0 && navigator.canShare && navigator.canShare({ files })) {
+        try {
+          await navigator.share({ files, title: 'Inspección Empaque', text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
       }
 
-      try {
-        showToast('Generando imagen PNG...');
-        const canvas = await html2canvas($('captureArea'), { scale: 2, backgroundColor: '#FFFFFF' });
-        canvas.toBlob(blob => {
-          if (blob) shareOrDownload(blob, `${rec.id}.png`, `Reporte ${rec.id}`);
-        }, 'image/png');
-      } catch {
-        showToast('No se pudo generar la imagen.');
+      // Respaldo: descarga las imágenes y abre WhatsApp con el texto formateado
+      if (files.length > 0) {
+        files.forEach((f, idx) => {
+          setTimeout(() => {
+            const url = URL.createObjectURL(f);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = f.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1200);
+          }, idx * 250);
+        });
+        showToast(`Descargando ${files.length} imagen(es) y abriendo WhatsApp...`);
       }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     }
 
-    function exportPdf(rec) {
+    /* ================= GENERACIÓN DE PDF CON FOTOS ================= */
+    function loadImgDims(dataUrl) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve({ w: img.width || 4, h: img.height || 3 });
+        img.onerror = () => resolve({ w: 4, h: 3 });
+        img.src = dataUrl;
+      });
+    }
+
+    async function buildReportPdf(report) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        window.print();
-        return;
+        throw new Error('LIB_MISSING');
       }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
 
+      // Encabezado Polar
       doc.setFillColor(0, 45, 114);
-      doc.rect(0, 0, 210, 34, 'F');
+      doc.rect(0, 0, 210, 32, 'F');
       doc.setFillColor(0, 149, 217);
-      doc.rect(0, 34, 210, 3, 'F');
-
+      doc.rect(0, 32, 210, 2.5, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(17);
+      doc.setFontSize(16);
       doc.setFont('helvetica', 'bold');
-      doc.text('REPORTE DE INSPECCIÓN', 15, 15);
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'normal');
-      doc.text('Empaque, Codificación y Sellado · Empresas Polar', 15, 23);
+      doc.text('REPORTE DE INSPECCIÓN DE EMPAQUE', 14, 14);
       doc.setFontSize(10);
-      doc.text(`ID: ${rec.id}`, 195, 15, { align: 'right' });
-      doc.text(String(rec.fechaHora), 195, 23, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.text('Ensacadoras 1 y 2 · Codificación y Sellado · Procría', 14, 22);
+      doc.setFontSize(9.5);
+      doc.text(report.reportId, 196, 14, { align: 'right' });
+      doc.text(`Fecha: ${formatDisplayDate(report.fecha)}`, 196, 22, { align: 'right' });
 
-      const rgb = rec.estatus === 'Conforme' ? [230, 246, 236] : (rec.estatus === 'Con Observación' ? [255, 245, 224] : [253, 236, 236]);
-      const txtRgb = rec.estatus === 'Conforme' ? [15, 106, 54] : (rec.estatus === 'Con Observación' ? [148, 91, 0] : [166, 27, 27]);
-      doc.setFillColor(...rgb);
-      doc.roundedRect(15, 46, 180, 13, 3, 3, 'F');
-      doc.setTextColor(...txtRgb);
-      doc.setFontSize(13);
+      // Datos generales
+      doc.setFillColor(242, 246, 251);
+      doc.rect(14, 41, 182, 16, 'F');
+      doc.setDrawColor(182, 202, 224);
+      doc.rect(14, 41, 182, 16);
+      doc.setTextColor(0, 45, 114);
+      doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
-      doc.text(`ESTATUS: ${String(rec.estatus).toUpperCase()}`, 105, 54.5, { align: 'center' });
+      doc.text(`Turno: ${report.turno}`, 18, 47.5);
+      doc.text(`Analista: ${report.analista || 'N/D'}`, 64, 47.5);
+      doc.text(`Vencimiento (3 meses): ${formatDisplayDate(report.fechaVencimiento)}`, 18, 53.5);
+      doc.text(`SKUs Activos: ${report.items.length}`, 152, 53.5);
 
-      const rows = [
-        ['Turno', rec.turno],
-        ['Analista / Operador', rec.analista || 'N/D'],
-        ['Línea / Equipo / Silo', rec.linea || 'N/D'],
-        ['Tipo de Inspección', rec.tipoInspeccion || 'N/D']
-      ];
-      let y = 68;
-      rows.forEach(([label, value]) => {
-        doc.setFillColor(244, 247, 251);
-        doc.rect(15, y, 60, 11, 'F');
-        doc.setDrawColor(217, 226, 236);
-        doc.rect(15, y, 180, 11);
-        doc.setTextColor(0, 45, 114);
+      let y = 65;
+      for (const item of report.items) {
+        if (y > 240) { doc.addPage(); y = 16; }
+
+        doc.setFillColor(0, 87, 184);
+        doc.rect(14, y, 182, 8.5, 'F');
+        doc.setTextColor(255, 255, 255);
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
-        doc.text(label, 19, y + 7);
+        doc.text(`${item.ensacadora.toUpperCase()} — SKU ${item.skuNum}  |  ${item.estatus.toUpperCase()}`, 18, y + 5.7);
+        y += 8.5;
+
+        const matLines = doc.splitTextToSize(`${item.codigo || '-'} — ${item.material || '-'} (Lote ${item.lote || '-'})`, 174);
+        const obsLines = item.observaciones ? doc.splitTextToSize(`Obs: ${item.observaciones}`, 174) : [];
+        const boxH = 12 + matLines.length * 4.5 + (obsLines.length ? obsLines.length * 4.2 + 2 : 0);
+
+        doc.setFillColor(247, 250, 254);
+        doc.rect(14, y, 182, boxH, 'F');
+        doc.setDrawColor(213, 224, 236);
+        doc.rect(14, y, 182, boxH);
         doc.setTextColor(16, 42, 67);
+        doc.setFontSize(8.8);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`OF: ${item.of || '-'}    |    Silo: ${item.silo || '-'}    |    Tipo: ${item.tipoInspeccion}`, 18, y + 5.5);
         doc.setFont('helvetica', 'normal');
-        doc.text(String(value), 80, y + 7);
-        y += 11;
+        doc.text(matLines, 18, y + 10.5);
+        if (obsLines.length) {
+          doc.setTextColor(82, 103, 125);
+          doc.text(obsLines, 18, y + 11.5 + matLines.length * 4.5);
+        }
+        y += boxH + 4;
+
+        // Cuadrícula de fotos (2 por fila, respetando relación de aspecto)
+        if (item.photos.length > 0) {
+          const colW = 88;
+          const maxH = 62;
+          let col = 0;
+          let rowH = 0;
+          for (const ph of item.photos) {
+            if (y + maxH + 6 > 280) {
+              doc.addPage();
+              y = 16;
+              col = 0;
+              rowH = 0;
+            }
+            const dims = await loadImgDims(ph.dataUrl);
+            const ratio = dims.w / dims.h;
+            let drawW = colW;
+            let drawH = drawW / ratio;
+            if (drawH > maxH) {
+              drawH = maxH;
+              drawW = drawH * ratio;
+            }
+            const x = 14 + col * (colW + 6) + (colW - drawW) / 2;
+            try {
+              doc.addImage(ph.dataUrl, 'JPEG', x, y, drawW, drawH);
+              doc.setFontSize(7.5);
+              doc.setTextColor(82, 103, 125);
+              doc.text(ph.label, 14 + col * (colW + 6) + colW / 2, y + drawH + 3.5, { align: 'center' });
+            } catch {}
+            rowH = Math.max(rowH, drawH + 6);
+            col++;
+            if (col === 2) {
+              y += rowH + 2;
+              col = 0;
+              rowH = 0;
+            }
+          }
+          if (col !== 0) y += rowH + 2;
+        }
+        y += 4;
+      }
+
+      // Pie en todas las páginas
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= pageCount; p++) {
+        doc.setPage(p);
+        doc.setFontSize(8);
+        doc.setTextColor(123, 143, 163);
+        doc.text('Empresas Polar · Inspección Empaque v3.0 (Retención 3 meses)', 14, 290);
+        doc.text(`Página ${p} de ${pageCount}`, 196, 290, { align: 'right' });
+      }
+
+      return doc.output('blob');
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+        reader.onerror = () => reject(new Error('B64_ERR'));
+        reader.readAsDataURL(blob);
       });
+    }
 
-      y += 10;
-      doc.setTextColor(0, 45, 114);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.text('OBSERVACIONES', 15, y);
-      y += 4;
-      const obsText = doc.splitTextToSize(rec.observaciones || 'Sin observaciones registradas.', 172);
-      const boxH = Math.max(28, obsText.length * 6 + 10);
-      doc.setFillColor(248, 250, 252);
-      doc.roundedRect(15, y, 180, boxH, 2, 2, 'FD');
-      doc.setTextColor(16, 42, 67);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10.5);
-      doc.text(obsText, 19, y + 8);
+    /* ================= PDF + NUBE (DRIVE + SHEETS) ================= */
+    async function postPayload(payload) {
+      const url = getScriptUrl();
+      if (!url) throw new Error('NO_URL');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Error en servidor');
+      return json;
+    }
 
-      doc.setFontSize(9);
-      doc.setTextColor(100, 116, 139);
-      doc.text('Generado desde PWA de Inspección · v1.0', 15, 285);
-      doc.text(`Impreso: ${getLocalDateParts().display}`, 195, 285, { align: 'right' });
+    async function handlePdfAndCloud() {
+      const report = collectActiveReport(true);
+      if (!report) return;
 
-      const blob = doc.output('blob');
-      shareOrDownload(blob, `${rec.id}.pdf`, `Reporte ${rec.id}`);
+      const btn = $('btnPdfCloud');
+      btn.disabled = true;
+      btn.textContent = 'Generando PDF...';
+
+      let pdfBlob = null;
+      let pdfBase64 = '';
+      const pdfName = `Inspeccion_Empaque_${report.fecha}_T${report.turno}_${report.reportId}.pdf`;
+
+      try {
+        pdfBlob = await buildReportPdf(report);
+        pdfBase64 = await blobToBase64(pdfBlob);
+      } catch {
+        showToast('Aviso: PDF no generado (verifica conexión inicial). Guardando datos...');
+      }
+
+      const payload = {
+        mode: 'batch',
+        ...report,
+        pdfName,
+        pdfBase64
+      };
+
+      btn.textContent = 'Subiendo...';
+      try {
+        if (!navigator.onLine) throw new Error('OFFLINE');
+        const res = await postPayload(payload);
+        showLastSaved(report, `Subido a Google Sheets (${res.saved || report.items.length} SKU) y Google Drive`, res.pdfUrl || '');
+        showToast('✅ Guardado en Sheets y Drive');
+        resetFormAfterSave();
+      } catch {
+        try {
+          await dbPut(payload);
+          await refreshPendingBanner();
+          showLastSaved(report, 'Sin conexión directa: guardado en cola local para subir luego', '');
+          showToast('⚠️ Quedó en cola sin subir. Se enviará al sincronizar.');
+        } catch {
+          showToast('No se pudo subir ni guardar en cola local.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📄 PDF + Nube';
+      }
+
+      // Ofrece compartir/descargar el PDF en el teléfono inmediatamente
+      if (pdfBlob) {
+        await shareOrDownloadBlob(pdfBlob, pdfName, 'Reporte Inspección Empaque');
+      }
+    }
+
+    function resetFormAfterSave() {
+      stations[1] = [createSku()];
+      stations[2] = [createSku()];
+      renderStation(1);
+      renderStation(2);
+    }
+
+    function showLastSaved(report, note, pdfUrl) {
+      $('lastSavedCard').classList.remove('hidden');
+      const linkHtml = safeDriveAnchor(pdfUrl, '📄 Ver PDF en Google Drive');
+      $('lastSavedSummary').innerHTML =
+        `<strong>${escapeHtml(report.reportId)}</strong> · ${escapeHtml(formatDisplayDate(report.fecha))} · Turno ${escapeHtml(report.turno)}<br>` +
+        `SKUs registrados: ${report.items.length} | Vence: ${escapeHtml(formatDisplayDate(report.fechaVencimiento))}<br>` +
+        `<em>${escapeHtml(note)}</em>` +
+        (linkHtml ? `<div class="record-links">${linkHtml}</div>` : '');
+    }
+
+    async function syncPendingQueue() {
+      const queue = await dbGetAll();
+      if (!queue.length) return;
+      if (!navigator.onLine) {
+        showToast('Sin conexión a internet todavía.');
+        return;
+      }
+
+      const btn = $('btnSyncPending');
+      btn.disabled = true;
+      btn.textContent = 'Subiendo...';
+
+      let ok = 0;
+      let fail = 0;
+      for (const payload of queue) {
+        try {
+          await postPayload(payload);
+          await dbDelete(payload.reportId);
+          ok++;
+        } catch {
+          fail++;
+        }
+      }
+      await refreshPendingBanner();
+      btn.disabled = false;
+      btn.textContent = 'Sincronizar';
+      showToast(fail === 0
+        ? `✅ ${ok} reporte(s) sincronizado(s)`
+        : `Subidos ${ok}, pendientes ${fail}`);
+      if (ok > 0) fetchRecords();
+    }
+
+    /* ================= HISTORIAL / REGISTROS ================= */
+    function safeDriveAnchor(url, label) {
+      if (!url || !/^https:\/\/(drive|docs)\.google\.com\//i.test(url)) return '';
+      return `<a class="drive-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+    }
+
+    function parseDriveLinks(text) {
+      if (!text) return '';
+      const parts = String(text).split('|').map(s => s.trim()).filter(Boolean);
+      return parts.map(part => {
+        const m = part.match(/^(.*?):\s*(https:\/\/\S+)$/);
+        if (!m) return '';
+        return safeDriveAnchor(m[2], m[1].trim() || 'Archivo');
+      }).join('');
+    }
+
+    async function fetchRecords() {
+      const url = getScriptUrl();
+      if (!url) {
+        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
+        renderRecords();
+        return;
+      }
+      $('recordsList').innerHTML = '<div class="empty">Cargando desde Google Sheets...</div>';
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error');
+        allRecords = Array.isArray(json.records) ? json.records : [];
+        localStorage.setItem(STORE_KEYS.cache, JSON.stringify(allRecords));
+        if (Array.isArray(json.materiales) && json.materiales.length > 0) {
+          materiales = json.materiales;
+          localStorage.setItem(STORE_KEYS.materials, JSON.stringify(materiales));
+          renderStation(1);
+          renderStation(2);
+        }
+        renderRecords();
+      } catch {
+        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
+        renderRecords();
+        showToast('Mostrando copia local (sin conexión con Sheets)');
+      }
+    }
+
+    function getFilteredRecords() {
+      const t = $('filterTurno').value;
+      const e = $('filterEnsacadora').value;
+      const s = $('filterEstatus').value;
+      return allRecords.filter(r =>
+        (!t || r.turno === t) &&
+        (!e || r.linea === e) &&
+        (!s || r.estatus === s)
+      );
+    }
+
+    function renderRecords() {
+      const filtered = getFilteredRecords();
+      $('recordsCountChip').textContent = `${filtered.length} reg.`;
+      $('kpiTotal').textContent = filtered.length;
+      $('kpiOk').textContent = filtered.filter(r => r.estatus === 'Conforme').length;
+      $('kpiWarn').textContent = filtered.filter(r => r.estatus === 'Con Observación').length;
+      $('kpiErr').textContent = filtered.filter(r => r.estatus === 'No Conforme').length;
+
+      if (!filtered.length) {
+        $('recordsList').innerHTML = '<div class="empty">No hay registros para estos filtros.</div>';
+        return;
+      }
+
+      $('recordsList').innerHTML = filtered.map((r, idx) => {
+        const cls = r.estatus === 'Conforme' ? 'ok' : (r.estatus === 'Con Observación' ? 'warn' : 'err');
+        const matLine = r.material
+          ? `<div class="record-mat">${escapeHtml(r.codigo || '')} · ${escapeHtml(r.material)}${r.lote ? ' — Lote ' + escapeHtml(r.lote) : ''}</div>`
+          : '';
+        const linksHtml = parseDriveLinks(r.fotosDrive);
+        return `
+          <article class="record-item estatus-${cls}">
+            <div class="record-head">
+              <div>
+                <div class="record-id">${escapeHtml(r.id)} · ${escapeHtml(r.fechaHora)}</div>
+                <div class="record-line">${escapeHtml(r.linea)}</div>
+              </div>
+              <span class="badge badge-${cls}">${statusEmoji(r.estatus)} ${escapeHtml(r.estatus)}</span>
+            </div>
+            ${matLine}
+            <div class="record-meta">
+              ${r.of ? `<strong>OF:</strong> ${escapeHtml(r.of)} &nbsp;|&nbsp; ` : ''}
+              ${r.silo ? `<strong>Silo:</strong> ${escapeHtml(r.silo)} &nbsp;|&nbsp; ` : ''}
+              <strong>Turno:</strong> ${escapeHtml(r.turno)}<br>
+              <strong>Analista:</strong> ${escapeHtml(r.analista)}
+              ${r.fechaVencimiento ? ` &nbsp;|&nbsp; <strong>Vence:</strong> ${escapeHtml(formatDisplayDate(r.fechaVencimiento))}` : ''}
+            </div>
+            ${r.observaciones ? `<div class="record-obs">${escapeHtml(r.observaciones)}</div>` : ''}
+            ${linksHtml ? `<div class="record-links">${linksHtml}</div>` : ''}
+            <div class="grid-2" style="margin-top:8px;">
+              <button type="button" class="btn-secondary wa" onclick="shareRowWa(${idx})">💬 WhatsApp</button>
+              <button type="button" class="btn-secondary pdf" onclick="exportRowPdf(${idx})">📄 PDF Ficha</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+      window._visibleRecords = filtered;
+    }
+
+    window.shareRowWa = function (idx) {
+      const r = (window._visibleRecords || [])[idx];
+      if (!r) return;
+      const lines = [
+        `🔵 *REPORTE DE INSPECCIÓN*`,
+        `🏭 ${r.linea} | OF: ${r.of || '-'} | Silo: ${r.silo || '-'}`,
+        `📅 ${r.fechaHora} | Turno ${r.turno}`,
+        `📦 ${r.codigo || '-'} — ${r.material || '-'} (Lote ${r.lote || '-'})`,
+        `👤 Analista: ${r.analista || '-'}`,
+        `${statusEmoji(r.estatus)} Estatus: ${r.estatus}`,
+        r.observaciones ? `📝 ${r.observaciones}` : ''
+      ].filter(Boolean);
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    };
+
+    window.exportRowPdf = async function (idx) {
+      const r = (window._visibleRecords || [])[idx];
+      if (!r) return;
+      try {
+        const rep = {
+          reportId: r.id,
+          fecha: String(r.fechaHora || '').slice(0, 10),
+          fechaVencimiento: r.fechaVencimiento,
+          turno: r.turno,
+          analista: r.analista,
+          items: [{
+            ensacadora: r.linea || '-',
+            skuNum: 1,
+            of: r.of || '-',
+            silo: r.silo || '-',
+            codigo: r.codigo || '-',
+            material: r.material || '-',
+            lote: r.lote || '-',
+            tipoInspeccion: r.tipoInspeccion || '-',
+            estatus: r.estatus || '-',
+            observaciones: r.observaciones || '',
+            photos: []
+          }]
+        };
+        const blob = await buildReportPdf(rep);
+        await shareOrDownloadBlob(blob, `${r.id}.pdf`, `Ficha ${r.id}`);
+      } catch {
+        showToast('No se pudo generar el PDF.');
+      }
+    };
+
+    function shareWhatsAppSummary() {
+      const list = getFilteredRecords();
+      if (!list.length) return showToast('No hay registros para compartir.');
+      const ok = list.filter(r => r.estatus === 'Conforme').length;
+      const warn = list.filter(r => r.estatus === 'Con Observación').length;
+      const err = list.filter(r => r.estatus === 'No Conforme').length;
+      const lines = [
+        `🔵 *RESUMEN DE INSPECCIONES — PROCRÍA*`,
+        `📊 Total: ${list.length} | ✅ ${ok} | ⚠️ ${warn} | ❌ ${err}`,
+        ``,
+        ...list.slice(0, 12).map(r => `${statusEmoji(r.estatus)} ${r.linea} · ${r.codigo || ''} (L${r.lote || '-'}) OF ${r.of || '-'} — ${r.analista}`)
+      ];
+      if (list.length > 12) lines.push(`...y ${list.length - 12} más en Google Sheets.`);
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
     }
 
     function exportTablePdf() {
       const list = getFilteredRecords();
       if (!list.length) return showToast('No hay registros para exportar.');
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        window.print();
-        return;
-      }
+      if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
       doc.setFillColor(0, 45, 114);
-      doc.rect(0, 0, 297, 22, 'F');
+      doc.rect(0, 0, 297, 20, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14);
+      doc.setFontSize(13);
       doc.setFont('helvetica', 'bold');
-      doc.text('HISTORIAL DE INSPECCIÓN — EMPAQUE, CODIFICACIÓN Y SELLADO', 12, 14);
-      doc.setFontSize(9);
+      doc.text('HISTORIAL DE INSPECCIÓN — ENSACADORAS 1 Y 2 (PROCRÍA)', 12, 13);
+      doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Registros: ${list.length} | Generado: ${getLocalDateParts().display}`, 285, 14, { align: 'right' });
+      doc.text(`Registros: ${list.length} | Generado: ${getLocalDateParts().display}`, 285, 13, { align: 'right' });
 
-      let y = 30;
+      let y = 26;
       const drawHeader = () => {
         doc.setFillColor(0, 87, 184);
         doc.rect(12, y, 273, 8, 'F');
         doc.setTextColor(255, 255, 255);
-        doc.setFontSize(8.5);
+        doc.setFontSize(7.5);
         doc.setFont('helvetica', 'bold');
-        doc.text('Fecha/Hora', 14, y + 5.5);
-        doc.text('Turno', 48, y + 5.5);
-        doc.text('Analista', 64, y + 5.5);
-        doc.text('Línea/Equipo', 108, y + 5.5);
-        doc.text('Tipo', 152, y + 5.5);
-        doc.text('Estatus', 194, y + 5.5);
-        doc.text('Observaciones', 224, y + 5.5);
+        doc.text('Fecha/Hora', 14, y + 5.2);
+        doc.text('Turno', 42, y + 5.2);
+        doc.text('Estación', 54, y + 5.2);
+        doc.text('OF', 79, y + 5.2);
+        doc.text('Silo', 99, y + 5.2);
+        doc.text('Cód.', 115, y + 5.2);
+        doc.text('Lote', 128, y + 5.2);
+        doc.text('Material', 138, y + 5.2);
+        doc.text('Analista', 208, y + 5.2);
+        doc.text('Estatus', 240, y + 5.2);
+        doc.text('Vence', 265, y + 5.2);
         y += 8;
       };
       drawHeader();
 
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(16, 42, 67);
-      doc.setFontSize(8);
-
+      doc.setFontSize(7.2);
       list.forEach((r, i) => {
-        const obsLines = doc.splitTextToSize(String(r.observaciones || '-'), 59);
-        const h = Math.max(7, obsLines.length * 4.2 + 2.5);
-        if (y + h > 195) {
-          doc.addPage();
-          y = 14;
-          drawHeader();
-          doc.setFont('helvetica', 'normal');
-          doc.setTextColor(16, 42, 67);
-          doc.setFontSize(8);
-        }
-        if (i % 2 === 1) {
-          doc.setFillColor(244, 247, 251);
-          doc.rect(12, y, 273, h, 'F');
-        }
-        doc.setDrawColor(225, 232, 240);
+        const matLines = doc.splitTextToSize(String(r.material || '-'), 67);
+        const h = Math.max(6.8, matLines.length * 3.6 + 2.4);
+        if (y + h > 195) { doc.addPage(); y = 14; drawHeader(); doc.setFont('helvetica', 'normal'); doc.setTextColor(16, 42, 67); doc.setFontSize(7.2); }
+        if (i % 2 === 1) { doc.setFillColor(242, 246, 251); doc.rect(12, y, 273, h, 'F'); }
+        doc.setDrawColor(213, 224, 236);
         doc.rect(12, y, 273, h);
-        doc.text(String(r.fechaHora || '').slice(0, 16), 14, y + 5);
-        doc.text(String(r.turno || ''), 48, y + 5);
-        doc.text(String(r.analista || '').slice(0, 22), 64, y + 5);
-        doc.text(String(r.linea || '').slice(0, 22), 108, y + 5);
-        doc.text(String(r.tipoInspeccion || '').slice(0, 22), 152, y + 5);
-        doc.text(String(r.estatus || ''), 194, y + 5);
-        doc.text(obsLines, 224, y + 5);
+        doc.text(String(r.fechaHora || '').slice(0, 16), 14, y + 4.5);
+        doc.text(String(r.turno || ''), 42, y + 4.5);
+        doc.text(String(r.linea || ''), 54, y + 4.5);
+        doc.text(String(r.of || '-').slice(0, 10), 79, y + 4.5);
+        doc.text(String(r.silo || '-').slice(0, 9), 99, y + 4.5);
+        doc.text(String(r.codigo || '-'), 115, y + 4.5);
+        doc.text(String(r.lote || '-'), 128, y + 4.5);
+        doc.text(matLines, 138, y + 4.5);
+        doc.text(String(r.analista || '').slice(0, 17), 208, y + 4.5);
+        doc.text(String(r.estatus || ''), 240, y + 4.5);
+        doc.text(formatDisplayDate(r.fechaVencimiento), 265, y + 4.5);
         y += h;
       });
-
-      const blob = doc.output('blob');
-      shareOrDownload(blob, `Inspecciones_${getLocalDateParts().year}${getLocalDateParts().month}${getLocalDateParts().day}.pdf`, 'Historial de Inspecciones');
+      const dt = getLocalDateParts();
+      shareOrDownloadBlob(doc.output('blob'), `Inspecciones_Ensacadoras_${dt.year}${dt.month}${dt.day}.pdf`, 'Historial');
     }
 
-    document.querySelectorAll('.turno-btn').forEach(btn =>
-      btn.addEventListener('click', () => setTurno(btn.dataset.value))
-    );
-    document.querySelectorAll('.estatus-btn').forEach(btn =>
-      btn.addEventListener('click', () => setEstatus(btn.dataset.value))
-    );
-    document.querySelectorAll('.tipo-chip').forEach(btn =>
-      btn.addEventListener('click', () => btn.classList.toggle('active'))
-    );
-
-    $('inspectionForm').addEventListener('submit', handleSave);
-    $('btnWaCurrent').addEventListener('click', () => shareWhatsApp(buildRecordFromForm(false)));
-    $('btnPngCurrent').addEventListener('click', () => exportPng(buildRecordFromForm(false)));
-    $('btnPdfCurrent').addEventListener('click', () => exportPdf(buildRecordFromForm(false)));
+    /* ================= EVENTOS ================= */
+    $('fechaInput').addEventListener('change', () => {
+      $('vencimientoInput').value = addMonthsIso($('fechaInput').value, MESES_VENCIMIENTO);
+    });
+    $('btnWaImages').addEventListener('click', handleWhatsAppImages);
+    $('btnPdfCloud').addEventListener('click', handlePdfAndCloud);
+    $('btnSyncPending').addEventListener('click', syncPendingQueue);
 
     $('tabForm').addEventListener('click', () => {
       $('tabForm').classList.add('active');
       $('tabList').classList.remove('active');
       $('viewForm').classList.remove('hidden');
       $('viewList').classList.add('hidden');
+      $('bottomBar').classList.remove('hidden');
     });
     $('tabList').addEventListener('click', () => {
       $('tabList').classList.add('active');
       $('tabForm').classList.remove('active');
       $('viewList').classList.remove('hidden');
       $('viewForm').classList.add('hidden');
+      $('bottomBar').classList.add('hidden');
       fetchRecords();
     });
 
     $('btnRefreshList').addEventListener('click', fetchRecords);
     $('btnWaSummary').addEventListener('click', shareWhatsAppSummary);
     $('btnExportListPdf').addEventListener('click', exportTablePdf);
-    $('filterTurno').addEventListener('change', () => renderRecords());
-    $('filterEstatus').addEventListener('change', () => renderRecords());
-    $('btnSyncPending').addEventListener('click', syncPendingQueue);
+    $('filterTurno').addEventListener('change', renderRecords);
+    $('filterEnsacadora').addEventListener('change', renderRecords);
+    $('filterEstatus').addEventListener('change', renderRecords);
 
     $('btnConfig').addEventListener('click', () => {
       $('scriptUrlInput').value = getScriptUrl();
@@ -1344,17 +2271,21 @@
       const val = $('scriptUrlInput').value.trim();
       localStorage.setItem(STORE_KEYS.url, val);
       $('configModal').classList.remove('open');
-      showToast(val ? 'URL guardada correctamente' : 'URL eliminada');
+      showToast(val ? 'URL guardada' : 'URL restablecida');
     });
 
-    window.addEventListener('online', () => { updateConnectionUI(); syncPendingQueue(); });
+    window.addEventListener('online', () => { updateConnectionUI(); refreshPendingBanner(); });
     window.addEventListener('offline', updateConnectionUI);
 
+    // INICIO
     const savedAnalyst = localStorage.getItem(STORE_KEYS.analyst);
     if (savedAnalyst) $('analista').value = savedAnalyst;
-    updateClockAndDefaultShift(true);
-    setInterval(() => updateClockAndDefaultShift(false), 15000);
+    updateClockAndDefaults(true);
+    setInterval(() => updateClockAndDefaults(false), 15000);
+    renderStation(1);
+    renderStation(2);
     updateConnectionUI();
+    refreshPendingBanner();
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
