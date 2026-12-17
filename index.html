@@ -46,7 +46,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 94px;
+      padding-bottom: 98px;
     }
 
     /* ENCABEZADO CORPORATIVO */
@@ -644,17 +644,17 @@
       max-width: 680px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1.25fr;
       gap: 9px;
     }
 
     .btn-wa-bar {
       border: none;
       border-radius: 12px;
-      padding: 12px 8px;
+      padding: 11px 8px;
       background: linear-gradient(135deg, var(--green-1), var(--green-2));
       color: #FFFFFF;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
@@ -669,10 +669,10 @@
     .btn-pdf-bar {
       border: none;
       border-radius: 12px;
-      padding: 12px 8px;
+      padding: 11px 8px;
       background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
       color: #FFFFFF;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(0, 87, 184, 0.3);
@@ -691,30 +691,43 @@
       background: #FFFFFF;
       color: var(--polar-navy);
       border-radius: 10px;
-      padding: 9px 6px;
+      padding: 9px 8px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .btn-secondary.wa {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .btn-secondary.blue {
+      background: #EAF2FB;
+      color: var(--polar-navy);
+      border-color: #B6D0EE;
     }
 
     .record-links {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 7px;
+      margin-top: 9px;
     }
     .drive-link {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--polar-blue);
       background: #EAF2FB;
       border: 1px solid #BDD4F0;
-      padding: 4px 8px;
-      border-radius: 7px;
+      padding: 5px 9px;
+      border-radius: 8px;
       text-decoration: none;
     }
 
@@ -724,7 +737,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(16, 42, 67, 0.6);
+      background: rgba(16, 42, 67, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
@@ -741,8 +754,47 @@
       padding: 18px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
     }
-    .modal h2 { margin: 0 0 8px; font-size: 16.5px; color: var(--polar-navy); }
+    .modal h2 { margin: 0 0 6px; font-size: 16.5px; color: var(--polar-navy); }
     .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    .modal-summary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.48;
+    }
+
+    .modal-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-modal-wa {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 10px;
+      background: linear-gradient(135deg, var(--green-1), var(--green-2));
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+    .btn-modal-wa:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .modal-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
 
     .img-preview-box {
       max-width: 94vw;
@@ -764,7 +816,7 @@
     /* TOAST */
     .toast {
       position: fixed;
-      bottom: 84px;
+      bottom: 88px;
       left: 50%;
       transform: translateX(-50%) translateY(90px);
       background: var(--polar-navy);
@@ -803,7 +855,7 @@
         </div>
       </div>
       <div class="header-pills">
-        <span class="ver-pill">v3.1</span>
+        <span class="ver-pill">v3.2</span>
         <span id="statusPill" class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">En línea</span></span>
         <button id="btnConfig" class="icon-btn" type="button" title="Configurar URL">⚙️</button>
       </div>
@@ -878,15 +930,20 @@
       <div id="skusEns2"></div>
     </div>
 
+    <!-- ÚLTIMO REPORTE (PERMITE REENVIAR POR WHATSAPP EN CUALQUIER MOMENTO) -->
     <div id="lastSavedCard" class="card hidden">
-      <div style="font-size:13px;font-weight:800;color:var(--ok-text);margin-bottom:5px;">
+      <div style="font-size:13px;font-weight:800;color:var(--ok-text);margin-bottom:5px;" id="lastSavedTitle">
         ✅ Último reporte procesado
       </div>
       <div id="lastSavedSummary" style="font-size:12.5px;color:var(--muted);line-height:1.5;"></div>
+      <div class="grid-2" style="margin-top:9px;">
+        <button id="btnResendPdfWa" type="button" class="btn-secondary wa">📤 PDF a WhatsApp</button>
+        <button id="btnResendTextWa" type="button" class="btn-secondary blue">💬 Texto + Link WA</button>
+      </div>
     </div>
 
     <footer class="app-footer">
-      Empresas Polar · Inspección de Empaque, Codificación y Sellado · v3.1
+      Empresas Polar · Inspección de Empaque, Codificación y Sellado · v3.2
     </footer>
   </main>
 
@@ -897,12 +954,34 @@
   <div id="bottomBar" class="bottom-bar">
     <div class="bottom-inner">
       <button id="btnWaImages" type="button" class="btn-wa-bar">💬 Imágenes<br>WhatsApp</button>
-      <button id="btnPdfCloud" type="button" class="btn-pdf-bar">📄 PDF + Nube</button>
+      <button id="btnPdfCloud" type="button" class="btn-pdf-bar">📄 PDF + Nube<br>+ WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- MODAL PARA ENVIAR PDF + LINK POR WHATSAPP (TRAS TOQUE FRESCO SIN BLOQUEO) -->
+  <div id="sharePdfModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal">
+      <h2 id="shareModalTitle">✅ Listo para enviar por WhatsApp</h2>
+      <div id="shareModalSummary" class="modal-summary-box"></div>
+
+      <div class="modal-stack">
+        <button id="btnModalSharePdf" type="button" class="btn-modal-wa">📤 Enviar PDF a WhatsApp</button>
+        <button id="btnModalShareText" type="button" class="btn-secondary blue">💬 Enviar resumen + link Drive por WhatsApp</button>
+        <div class="grid-2">
+          <button id="btnModalDownloadPdf" type="button" class="btn-secondary">⬇️ Descargar PDF</button>
+          <button id="btnModalCopyText" type="button" class="btn-secondary">📋 Copiar resumen</button>
+        </div>
+        <button id="btnModalClose" type="button" class="btn-secondary" style="border-color:var(--border-strong);">Cerrar</button>
+      </div>
+
+      <div class="modal-note">
+        En algunos teléfonos WhatsApp envía el archivo PDF sin el texto; si pasa eso, toca después <strong>Enviar resumen + link Drive por WhatsApp</strong>.
+      </div>
     </div>
   </div>
 
   <!-- MODAL CONFIGURACIÓN -->
-  <div id="configModal" class="modal-backdrop">
+  <div id="configModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="modal">
       <h2>🔗 Conexión Google Sheets</h2>
       <p>Pega aquí la URL de implementación de tu Web App de Google Apps Script (termina en <code>/exec</code>).</p>
@@ -974,6 +1053,7 @@
     let materiales = loadCachedMaterials();
     let skuUidCounter = 1;
     let cameraTarget = null;
+    let lastPdfShare = null; // { blob, fileName, waText, pdfUrl, report, cloudNote, queued }
 
     const stations = {
       1: [createSku()],
@@ -984,7 +1064,7 @@
       return {
         uid: 'sku_' + (skuUidCounter++),
         of: '',
-        silos: [], // Arreglo numérico ordenado: ej. [6, 10] (de 1 a 3 silos válidos)
+        silos: [],
         codigo: '',
         material: '',
         lote: '',
@@ -1204,7 +1284,7 @@
           });
         }
       } catch {
-        // Silencioso: mantiene los 19 materiales cargados localmente sin mostrar alertas
+        // Silencioso: conserva los 19 materiales en caché local
       }
     }
 
@@ -1725,16 +1805,7 @@
       return new File([u8], filename, { type: mime });
     }
 
-    async function shareOrDownloadBlob(blob, filename, title) {
-      const file = new File([blob], filename, { type: blob.type });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title });
-          return true;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return false;
-        }
-      }
+    function triggerDownloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1743,11 +1814,10 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      return true;
     }
 
-    /* ================= IMÁGENES WHATSAPP ================= */
-    function formatReportWhatsAppText(report) {
+    /* ================= TEXTO WHATSAPP ================= */
+    function formatReportWhatsAppText(report, pdfUrl = '') {
       const lines = [
         `🔵 *INSPECCIÓN DE EMPAQUE — PROCRÍA*`,
         `📅 *Fecha:* ${formatDisplayDate(report.fecha)} | *Turno:* ${report.turno}`,
@@ -1763,9 +1833,13 @@
         if (item.observaciones) lines.push(`• Obs: ${item.observaciones}`);
         lines.push(``);
       });
+      if (pdfUrl && /^https:\/\/(drive|docs)\.google\.com\//i.test(pdfUrl)) {
+        lines.push(`📄 *PDF en Drive:* ${pdfUrl}`);
+      }
       return lines.join('\n').trim();
     }
 
+    /* ================= IMÁGENES WHATSAPP ================= */
     async function handleWhatsAppImages() {
       const report = collectActiveReport(false);
       if (!report || report.items.length === 0) {
@@ -1777,7 +1851,7 @@
       report.items.forEach(item => {
         item.photos.forEach(p => files.push(dataUrlToFile(p.dataUrl, p.name)));
       });
-      const text = formatReportWhatsAppText(report);
+      const text = formatReportWhatsAppText(report, '');
 
       if (files.length > 0 && navigator.canShare && navigator.canShare({ files })) {
         try {
@@ -1790,16 +1864,7 @@
 
       if (files.length > 0) {
         files.forEach((f, idx) => {
-          setTimeout(() => {
-            const url = URL.createObjectURL(f);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = f.name;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1200);
-          }, idx * 250);
+          setTimeout(() => triggerDownloadBlob(f, f.name), idx * 250);
         });
         showToast(`Descargando ${files.length} imagen(es) y abriendo WhatsApp...`);
       }
@@ -1927,7 +1992,7 @@
         doc.setPage(p);
         doc.setFontSize(8);
         doc.setTextColor(123, 143, 163);
-        doc.text('Empresas Polar · Inspección Empaque v3.1 (Retención 3 meses)', 14, 290);
+        doc.text('Empresas Polar · Inspección Empaque v3.2 (Retención 3 meses)', 14, 290);
         doc.text(`Página ${p} de ${pageCount}`, 196, 290, { align: 'right' });
       }
 
@@ -1943,7 +2008,90 @@
       });
     }
 
-    /* ================= PDF + NUBE (DRIVE + SHEETS) ================= */
+    /* ================= ENVÍO A WHATSAPP (TOQUE FRESCO SIN BLOQUEO) ================= */
+    async function sendStoredPdfToWhatsApp() {
+      if (!lastPdfShare) return;
+      if (!lastPdfShare.blob) {
+        showToast('No hay archivo PDF generado. Usa "Enviar resumen + link Drive".');
+        return;
+      }
+
+      const file = new File([lastPdfShare.blob], lastPdfShare.fileName, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Reporte Inspección Empaque',
+            text: lastPdfShare.waText
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Respaldo si el navegador no soporta compartir PDF directo
+      triggerDownloadBlob(lastPdfShare.blob, lastPdfShare.fileName);
+      showToast('PDF descargado. Adjúntalo en WhatsApp.');
+      window.open(`https://wa.me/?text=${encodeURIComponent(lastPdfShare.waText)}`, '_blank', 'noopener');
+    }
+
+    function sendStoredTextToWhatsApp() {
+      if (!lastPdfShare) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(lastPdfShare.waText)}`, '_blank', 'noopener');
+    }
+
+    function downloadStoredPdf() {
+      if (!lastPdfShare || !lastPdfShare.blob) {
+        showToast('No hay PDF disponible para descargar.');
+        return;
+      }
+      triggerDownloadBlob(lastPdfShare.blob, lastPdfShare.fileName);
+      showToast('⬇️ Descargando PDF...');
+    }
+
+    async function copyStoredSummary() {
+      if (!lastPdfShare) return;
+      try {
+        await navigator.clipboard.writeText(lastPdfShare.waText);
+        showToast('📋 Resumen copiado');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = lastPdfShare.waText;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('📋 Resumen copiado');
+      }
+    }
+
+    function openSharePdfModal() {
+      if (!lastPdfShare) return;
+      const { report, pdfUrl, cloudNote, queued, blob } = lastPdfShare;
+      $('shareModalTitle').textContent = queued
+        ? '⚠️ En cola local — listo para WhatsApp'
+        : '✅ Guardado en Nube — listo para WhatsApp';
+
+      const detail = report.items
+        .map(it => `${escapeHtml(it.ensacadora)} (${escapeHtml(it.silo)})`)
+        .join(' · ');
+      const linkHtml = safeDriveAnchor(pdfUrl, '📄 Abrir PDF en Google Drive');
+
+      $('shareModalSummary').innerHTML =
+        `<strong>${escapeHtml(report.reportId)}</strong> · ${escapeHtml(formatDisplayDate(report.fecha))} · Turno ${escapeHtml(report.turno)}<br>` +
+        `${detail}<br>` +
+        `<em>${escapeHtml(cloudNote)}</em>` +
+        (linkHtml ? `<div class="record-links">${linkHtml}</div>` : '');
+
+      $('btnModalSharePdf').disabled = !blob;
+      $('btnModalDownloadPdf').disabled = !blob;
+      $('sharePdfModal').classList.add('open');
+    }
+
+    /* ================= PDF + NUBE + WHATSAPP ================= */
     async function postPayload(payload) {
       const url = getScriptUrl();
       if (!url) throw new Error('NO_URL');
@@ -1957,13 +2105,13 @@
       return json;
     }
 
-    async function handlePdfAndCloud() {
+    async function handlePdfCloudAndWhatsApp() {
       const report = collectActiveReport(true);
       if (!report) return;
 
       const btn = $('btnPdfCloud');
       btn.disabled = true;
-      btn.textContent = 'Generando PDF...';
+      btn.innerHTML = 'Generando<br>PDF...';
 
       let pdfBlob = null;
       let pdfBase64 = '';
@@ -1973,7 +2121,7 @@
         pdfBlob = await buildReportPdf(report);
         pdfBase64 = await blobToBase64(pdfBlob);
       } catch {
-        showToast('Aviso: PDF no generado (verifica conexión inicial). Guardando datos...');
+        showToast('No se pudo cargar el generador PDF (revisa conexión). Guardando datos...');
       }
 
       const payload = {
@@ -1983,30 +2131,46 @@
         pdfBase64
       };
 
-      btn.textContent = 'Subiendo...';
+      let pdfUrl = '';
+      let cloudNote = '';
+      let queued = false;
+
+      btn.innerHTML = 'Subiendo a<br>la Nube...';
       try {
         if (!navigator.onLine) throw new Error('OFFLINE');
         const res = await postPayload(payload);
-        showLastSaved(report, `Subido a Google Sheets (${res.saved || report.items.length} SKU) y Google Drive`, res.pdfUrl || '');
+        pdfUrl = res.pdfUrl || '';
+        cloudNote = `Subido a Google Sheets (${res.saved || report.items.length} SKU) y Google Drive.`;
         showToast('✅ Guardado en Sheets y Drive');
         resetFormAfterSave();
       } catch {
+        queued = true;
         try {
           await dbPut(payload);
           await refreshPendingBanner();
-          showLastSaved(report, 'Sin conexión directa: guardado en cola local para subir luego', '');
-          showToast('⚠️ Quedó en cola sin subir. Se enviará al sincronizar.');
+          cloudNote = 'Sin conexión directa: quedó en cola local. Ya puedes enviar el PDF por WhatsApp y usar Sincronizar luego.';
+          showToast('⚠️ En cola local — listo para WhatsApp');
         } catch {
-          showToast('No se pudo subir ni guardar en cola local.');
+          cloudNote = 'No se pudo subir ni guardar en cola, pero puedes enviar o descargar el PDF ahora mismo.';
+          showToast('⚠️ No se pudo subir a la Nube');
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = '📄 PDF + Nube';
+        btn.innerHTML = '📄 PDF + Nube<br>+ WhatsApp';
       }
 
-      if (pdfBlob) {
-        await shareOrDownloadBlob(pdfBlob, pdfName, 'Reporte Inspección Empaque');
-      }
+      lastPdfShare = {
+        blob: pdfBlob,
+        fileName: pdfName,
+        waText: formatReportWhatsAppText(report, pdfUrl),
+        pdfUrl,
+        report,
+        cloudNote,
+        queued
+      };
+
+      showLastSaved();
+      openSharePdfModal();
     }
 
     function resetFormAfterSave() {
@@ -2021,8 +2185,13 @@
       return `<a class="drive-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
     }
 
-    function showLastSaved(report, note, pdfUrl) {
+    function showLastSaved() {
+      if (!lastPdfShare) return;
+      const { report, cloudNote, pdfUrl, queued, blob } = lastPdfShare;
       $('lastSavedCard').classList.remove('hidden');
+      $('lastSavedTitle').textContent = queued ? '⚠️ Último reporte (pendiente en Nube)' : '✅ Último reporte procesado';
+      $('lastSavedTitle').style.color = queued ? 'var(--warn-text)' : 'var(--ok-text)';
+
       const linkHtml = safeDriveAnchor(pdfUrl, '📄 Ver PDF en Google Drive');
       const detail = report.items
         .map(it => `${escapeHtml(it.ensacadora)} (${escapeHtml(it.silo)})`)
@@ -2030,8 +2199,10 @@
       $('lastSavedSummary').innerHTML =
         `<strong>${escapeHtml(report.reportId)}</strong> · ${escapeHtml(formatDisplayDate(report.fecha))} · Turno ${escapeHtml(report.turno)}<br>` +
         `${detail} | Vence: ${escapeHtml(formatDisplayDate(report.fechaVencimiento))}<br>` +
-        `<em>${escapeHtml(note)}</em>` +
+        `<em>${escapeHtml(cloudNote)}</em>` +
         (linkHtml ? `<div class="record-links">${linkHtml}</div>` : '');
+
+      $('btnResendPdfWa').disabled = !blob;
     }
 
     async function syncPendingQueue() {
@@ -2070,8 +2241,17 @@
       $('vencimientoInput').value = addMonthsIso($('fechaInput').value, MESES_VENCIMIENTO);
     });
     $('btnWaImages').addEventListener('click', handleWhatsAppImages);
-    $('btnPdfCloud').addEventListener('click', handlePdfAndCloud);
+    $('btnPdfCloud').addEventListener('click', handlePdfCloudAndWhatsApp);
     $('btnSyncPending').addEventListener('click', syncPendingQueue);
+
+    $('btnModalSharePdf').addEventListener('click', sendStoredPdfToWhatsApp);
+    $('btnModalShareText').addEventListener('click', sendStoredTextToWhatsApp);
+    $('btnModalDownloadPdf').addEventListener('click', downloadStoredPdf);
+    $('btnModalCopyText').addEventListener('click', copyStoredSummary);
+    $('btnModalClose').addEventListener('click', () => $('sharePdfModal').classList.remove('open'));
+
+    $('btnResendPdfWa').addEventListener('click', sendStoredPdfToWhatsApp);
+    $('btnResendTextWa').addEventListener('click', sendStoredTextToWhatsApp);
 
     $('btnConfig').addEventListener('click', () => {
       $('scriptUrlInput').value = getScriptUrl();
