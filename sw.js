@@ -1,9 +1,18 @@
-const CACHE_NAME = 'inspeccion-empaque-v3-1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'inspeccion-empaque-v3-4';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './logo-polar.png',
+  './procria-192.png',
+  './procria-512.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(ASSETS.map(url => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });
@@ -22,8 +31,10 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
         return response;
       })
       .catch(() => caches.match(event.request))
