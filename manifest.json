@@ -1,16 +1,31 @@
 {
-  "name": "Inspección Empaque, Codificación y Sellado",
-  "short_name": "Inspección",
-  "start_url": "./index.html",
+  "name": "Seguimiento de Punto de Codificación e Inspección de Sellado",
+  "short_name": "Inspección Polar",
+  "description": "Seguimiento de punto de codificación e inspección de sellado en Ensacadoras 1 y 2 — Planta Chivacoa 0713.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F2F6FB",
   "theme_color": "#002D72",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23002D72'/%3E%3Ccircle cx='96' cy='96' r='56' fill='%230057B8'/%3E%3Cpath d='M70 98l18 18 36-40' stroke='white' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "./procria-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./procria-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./procria-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
