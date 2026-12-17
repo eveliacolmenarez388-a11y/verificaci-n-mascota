@@ -1,11 +1,11 @@
-const CACHE_NAME = 'inspeccion-empaque-v3-4';
+const CACHE_NAME = 'inspeccion-empaque-v3-5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './logo-polar.png',
-  './procria-192.png',
-  './procria-512.png'
+  './logo-polar-empaque.png',
+  './procria-app-192.png',
+  './procria-app-512.png'
 ];
 
 self.addEventListener('install', event => {
