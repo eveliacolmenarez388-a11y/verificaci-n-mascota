@@ -53,7 +53,7 @@
     .app-header {
       background: linear-gradient(135deg, var(--polar-navy) 0%, var(--polar-blue) 70%, var(--polar-sky) 100%);
       color: #FFFFFF;
-      padding: 12px 14px 10px;
+      padding: 12px 14px 11px;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -157,7 +157,7 @@
       place-items: center;
     }
 
-    /* BARRA DE PROGRESO DE FOTOS (ESTILO MODELO) */
+    /* BARRA DE PROGRESO DE FOTOS */
     .progress-row {
       max-width: 680px;
       margin: 9px auto 0;
@@ -189,33 +189,6 @@
       border-radius: 999px;
       background: #4ADE80;
       transition: width 0.25s ease;
-    }
-
-    .tabs {
-      max-width: 680px;
-      margin: 9px auto 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.88);
-      background: rgba(255, 255, 255, 0.12);
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .tab-btn.active {
-      background: #FFFFFF;
-      color: var(--polar-navy);
-      border-color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
     }
 
     /* CONTENEDOR */
@@ -417,7 +390,97 @@
 
     textarea { resize: vertical; min-height: 58px; }
 
-    /* BOTONES DE FOTO (ESTILO MODELO EN AZUL CORPORATIVO) */
+    /* VALIDADOR MULTI-SELECCIÓN DE SILOS */
+    .silo-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .silo-box.valid {
+      border-color: var(--ok-border);
+      background: #F4FBF6;
+    }
+    .silo-box.invalid {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .silo-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .silo-label-row label {
+      margin-bottom: 0;
+    }
+
+    .silo-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #EDF2F7;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .silo-status.valid {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+    .silo-status.error {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+    }
+
+    .silo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .silo-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 2px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: #F8FAFC;
+      color: var(--polar-navy);
+      cursor: pointer;
+      transition: 0.15s ease;
+      line-height: 1.1;
+    }
+    .silo-chip .silo-sub {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+    .silo-chip .silo-num {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+    .silo-chip.active {
+      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
+      border-color: var(--polar-navy);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 87, 184, 0.28);
+    }
+    .silo-chip.active .silo-sub { opacity: 0.9; }
+    .silo-chip:active { transform: scale(0.95); }
+
+    /* BOTONES DE FOTO */
     .photo-btns {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -563,7 +626,7 @@
     .mini-details summary::-webkit-details-marker { display: none; }
     .mini-details-body { padding-top: 8px; }
 
-    /* BARRA INFERIOR FIJA (MODELO DE REFERENCIA EN AZUL + VERDE) */
+    /* BARRA INFERIOR FIJA */
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -623,7 +686,6 @@
 
     .btn-wa-bar:disabled, .btn-pdf-bar:disabled { opacity: 0.65; cursor: wait; }
 
-    /* REGISTROS */
     .btn-secondary {
       border: 1.5px solid var(--border);
       background: #FFFFFF;
@@ -638,82 +700,7 @@
       justify-content: center;
       gap: 4px;
     }
-    .btn-secondary.wa { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
-    .btn-secondary.pdf { background: #EAF2FB; color: var(--polar-navy); border-color: #B7D0EE; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin-bottom: 11px;
-    }
-    .kpi {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 4px;
-      text-align: center;
-    }
-    .kpi .num { font-size: 18px; font-weight: 800; color: var(--polar-navy); }
-    .kpi .lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-    .kpi.ok .num { color: var(--ok-text); }
-    .kpi.warn .num { color: var(--warn-text); }
-    .kpi.err .num { color: var(--err-text); }
-
-    .record-item {
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--polar-blue);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #FFFFFF;
-    }
-    .record-item.estatus-ok { border-left-color: #16A34A; }
-    .record-item.estatus-warn { border-left-color: #D97706; }
-    .record-item.estatus-err { border-left-color: #DC2626; }
-
-    .record-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-    .record-id { font-size: 10.5px; font-weight: 700; color: var(--hint); }
-    .record-line { font-size: 14px; font-weight: 800; color: var(--polar-navy); }
-
-    .badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      display: inline-block;
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .badge-err { background: var(--err-bg); color: var(--err-text); }
-    .badge-pending { background: #FEF3C7; color: #92400E; margin-left: 4px; }
-
-    .record-mat {
-      background: #EAF2FB;
-      border: 1px solid #C8DDF5;
-      border-radius: 8px;
-      padding: 6px 9px;
-      margin: 6px 0;
-      font-size: 12px;
-      color: var(--polar-navy);
-      font-weight: 700;
-    }
-    .record-meta { font-size: 12px; color: var(--muted); line-height: 1.48; }
-    .record-obs {
-      margin-top: 6px;
-      padding: 6px 9px;
-      background: var(--surface-soft);
-      border-radius: 8px;
-      font-size: 12px;
-      color: var(--text);
-    }
     .record-links {
       display: flex;
       flex-wrap: wrap;
@@ -729,13 +716,6 @@
       padding: 4px 8px;
       border-radius: 7px;
       text-decoration: none;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 24px 10px;
-      font-size: 13px;
     }
 
     .hidden { display: none !important; }
@@ -823,7 +803,7 @@
         </div>
       </div>
       <div class="header-pills">
-        <span class="ver-pill">v3.0</span>
+        <span class="ver-pill">v3.1</span>
         <span id="statusPill" class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">En línea</span></span>
         <button id="btnConfig" class="icon-btn" type="button" title="Configurar URL">⚙️</button>
       </div>
@@ -833,11 +813,6 @@
       <span id="progressLabel" class="progress-label">📷 0/6</span>
       <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
     </div>
-
-    <nav class="tabs">
-      <button id="tabForm" class="tab-btn active" type="button">➕ Nueva Inspección</button>
-      <button id="tabList" class="tab-btn" type="button">📋 Registros</button>
-    </nav>
   </header>
 
   <main class="container">
@@ -846,125 +821,76 @@
       <button id="btnSyncPending" type="button">Sincronizar</button>
     </div>
 
-    <!-- VISTA FORMULARIO -->
-    <section id="viewForm">
-      <!-- 1. DATOS GENERALES -->
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">1. Datos Generales del Turno</h2>
-          <span id="clockBadge" class="station-badge active">--:--</span>
-        </div>
+    <!-- 1. DATOS GENERALES -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">1. Datos Generales del Turno</h2>
+        <span id="clockBadge" class="station-badge active">--:--</span>
+      </div>
 
-        <div class="grid-2 field">
-          <div>
-            <label for="fechaInput">Fecha <span class="req">*</span></label>
-            <input type="date" id="fechaInput" required>
-          </div>
-          <div>
-            <label for="vencimientoInput">Vencimiento (3 meses) <span class="req">*</span></label>
-            <input type="date" id="vencimientoInput" required>
-          </div>
+      <div class="grid-2 field">
+        <div>
+          <label for="fechaInput">Fecha <span class="req">*</span></label>
+          <input type="date" id="fechaInput" required>
         </div>
-
-        <div class="grid-2 field">
-          <div>
-            <label for="turnoSelect">Turno <span class="req">*</span></label>
-            <select id="turnoSelect" required>
-              <option value="6-18">6-18 (Diurno)</option>
-              <option value="18-6">18-6 (Nocturno)</option>
-            </select>
-          </div>
-          <div>
-            <label for="analista">Nombre del Analista <span class="req">*</span></label>
-            <input type="text" id="analista" placeholder="Nombre y apellido" required autocomplete="name">
-          </div>
+        <div>
+          <label for="vencimientoInput">Vencimiento (3 meses) <span class="req">*</span></label>
+          <input type="date" id="vencimientoInput" required>
         </div>
       </div>
 
-      <!-- ENSACADORA 1 -->
-      <div class="card" id="cardEnsacadora1">
-        <div class="card-head">
-          <h2 class="card-title">Ensacadora 1</h2>
-          <div class="head-actions">
-            <button type="button" class="btn-add-sku" onclick="addSku(1)">+ SKU</button>
-            <span id="badgeEns1" class="station-badge">Inactiva • 0/3</span>
-          </div>
-        </div>
-        <div id="skusEns1"></div>
-      </div>
-
-      <!-- ENSACADORA 2 -->
-      <div class="card" id="cardEnsacadora2">
-        <div class="card-head">
-          <h2 class="card-title">Ensacadora 2</h2>
-          <div class="head-actions">
-            <button type="button" class="btn-add-sku" onclick="addSku(2)">+ SKU</button>
-            <span id="badgeEns2" class="station-badge">Inactiva • 0/3</span>
-          </div>
-        </div>
-        <div id="skusEns2"></div>
-      </div>
-
-      <div id="lastSavedCard" class="card hidden">
-        <div style="font-size:13px;font-weight:800;color:var(--ok-text);margin-bottom:5px;">
-          ✅ Último reporte procesado
-        </div>
-        <div id="lastSavedSummary" style="font-size:12.5px;color:var(--muted);line-height:1.5;"></div>
-      </div>
-    </section>
-
-    <!-- VISTA REGISTROS -->
-    <section id="viewList" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Historial en Google Sheets</h2>
-          <span id="recordsCountChip" class="station-badge active">0 reg.</span>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi"><div id="kpiTotal" class="num">0</div><div class="lbl">Total</div></div>
-          <div class="kpi ok"><div id="kpiOk" class="num">0</div><div class="lbl">Conforme</div></div>
-          <div class="kpi warn"><div id="kpiWarn" class="num">0</div><div class="lbl">Observ.</div></div>
-          <div class="kpi err"><div id="kpiErr" class="num">0</div><div class="lbl">No Conf.</div></div>
-        </div>
-
-        <div class="grid-3 field">
-          <select id="filterTurno">
-            <option value="">Todos turnos</option>
-            <option value="6-18">6-18</option>
-            <option value="18-6">18-6</option>
-          </select>
-          <select id="filterEnsacadora">
-            <option value="">Ensac. 1 y 2</option>
-            <option value="Ensacadora 1">Ensacadora 1</option>
-            <option value="Ensacadora 2">Ensacadora 2</option>
-          </select>
-          <select id="filterEstatus">
-            <option value="">Estatus</option>
-            <option value="Conforme">✅ Conforme</option>
-            <option value="Con Observación">⚠️ Observación</option>
-            <option value="No Conforme">❌ No Conf.</option>
+      <div class="grid-2 field">
+        <div>
+          <label for="turnoSelect">Turno <span class="req">*</span></label>
+          <select id="turnoSelect" required>
+            <option value="6-18">6-18 (Diurno)</option>
+            <option value="18-6">18-6 (Nocturno)</option>
           </select>
         </div>
-
-        <div class="grid-3 field" style="margin-bottom:12px;">
-          <button id="btnRefreshList" type="button" class="btn-secondary">🔄 Actualizar</button>
-          <button id="btnWaSummary" type="button" class="btn-secondary wa">💬 Resumen WA</button>
-          <button id="btnExportListPdf" type="button" class="btn-secondary pdf">📄 PDF Tabla</button>
-        </div>
-
-        <div id="recordsList">
-          <div class="empty">Pulsa «Actualizar» para cargar los registros desde Google Sheets.</div>
+        <div>
+          <label for="analista">Nombre del Analista <span class="req">*</span></label>
+          <input type="text" id="analista" placeholder="Nombre y apellido" required autocomplete="name">
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- ENSACADORA 1 -->
+    <div class="card" id="cardEnsacadora1">
+      <div class="card-head">
+        <h2 class="card-title">Ensacadora 1</h2>
+        <div class="head-actions">
+          <button type="button" class="btn-add-sku" onclick="addSku(1)">+ SKU</button>
+          <span id="badgeEns1" class="station-badge">Inactiva • 0/3</span>
+        </div>
+      </div>
+      <div id="skusEns1"></div>
+    </div>
+
+    <!-- ENSACADORA 2 -->
+    <div class="card" id="cardEnsacadora2">
+      <div class="card-head">
+        <h2 class="card-title">Ensacadora 2</h2>
+        <div class="head-actions">
+          <button type="button" class="btn-add-sku" onclick="addSku(2)">+ SKU</button>
+          <span id="badgeEns2" class="station-badge">Inactiva • 0/3</span>
+        </div>
+      </div>
+      <div id="skusEns2"></div>
+    </div>
+
+    <div id="lastSavedCard" class="card hidden">
+      <div style="font-size:13px;font-weight:800;color:var(--ok-text);margin-bottom:5px;">
+        ✅ Último reporte procesado
+      </div>
+      <div id="lastSavedSummary" style="font-size:12.5px;color:var(--muted);line-height:1.5;"></div>
+    </div>
 
     <footer class="app-footer">
-      Empresas Polar · Inspección de Empaque, Codificación y Sellado · v3.0
+      Empresas Polar · Inspección de Empaque, Codificación y Sellado · v3.1
     </footer>
   </main>
 
-  <!-- INPUT DE CÁMARA OCULTO (REUTILIZABLE) -->
+  <!-- INPUT DE CÁMARA OCULTO -->
   <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
 
   <!-- BARRA INFERIOR FIJA -->
@@ -1006,6 +932,13 @@
     const TZ = 'America/Caracas';
     const MESES_VENCIMIENTO = 3;
     const BASE_PHOTOS_PER_SKU = 3;
+    const MAX_SILOS_PER_SKU = 3;
+
+    // Validador estricto de silos permitidos por ensacadora
+    const ALLOWED_SILOS = {
+      1: [6, 8, 10, 12, 14],
+      2: [5, 7, 9, 11, 13]
+    };
 
     // Catálogo validado de 19 materiales Procría (sincronizado con pestaña Materiales en Sheets)
     const DEFAULT_MATERIALES = [
@@ -1033,19 +966,15 @@
     const STORE_KEYS = {
       url: 'insp_empaque_script_url',
       analyst: 'insp_empaque_last_analyst',
-      cache: 'insp_empaque_cached_records',
       materials: 'insp_empaque_materials_cache'
     };
 
     const $ = id => document.getElementById(id);
 
     let materiales = loadCachedMaterials();
-    let allRecords = [];
-    let pendingCount = 0;
     let skuUidCounter = 1;
-    let cameraTarget = null; // { ens, skuId, isExtra }
+    let cameraTarget = null;
 
-    // Estado exacto para solo Ensacadora 1 y Ensacadora 2
     const stations = {
       1: [createSku()],
       2: [createSku()]
@@ -1055,14 +984,14 @@
       return {
         uid: 'sku_' + (skuUidCounter++),
         of: '',
-        silo: '',
+        silos: [], // Arreglo numérico ordenado: ej. [6, 10] (de 1 a 3 silos válidos)
         codigo: '',
         material: '',
         lote: '',
         tipos: ['Empaque', 'Codificación', 'Sellado'],
         estatus: 'Conforme',
         observaciones: '',
-        photos: [] // { id, label, isExtra, dataUrl }
+        photos: []
       };
     }
 
@@ -1093,6 +1022,37 @@
       el.classList.add('show');
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function formatSilos(arr) {
+      const sorted = [...arr].sort((a, b) => a - b);
+      if (sorted.length === 0) return '';
+      if (sorted.length === 1) return `Silo ${sorted[0]}`;
+      return `Silos ${sorted.join(', ')}`;
+    }
+
+    function getSiloStatusMeta(ens, silos) {
+      const allowed = ALLOWED_SILOS[ens];
+      if (!silos.length) {
+        return {
+          text: `Permitidos: ${allowed.join(', ')} (1 a ${MAX_SILOS_PER_SKU})`,
+          boxClass: '',
+          pillClass: ''
+        };
+      }
+      const allValid = silos.every(n => allowed.includes(n)) && silos.length <= MAX_SILOS_PER_SKU;
+      if (allValid) {
+        return {
+          text: `✓ ${formatSilos(silos)} (${silos.length}/${MAX_SILOS_PER_SKU})`,
+          boxClass: 'valid',
+          pillClass: 'valid'
+        };
+      }
+      return {
+        text: `Solo: ${allowed.join(', ')} (máx. ${MAX_SILOS_PER_SKU})`,
+        boxClass: 'invalid',
+        pillClass: 'error'
+      };
     }
 
     function getLocalDateParts() {
@@ -1215,9 +1175,8 @@
 
     async function refreshPendingBanner() {
       const list = await dbGetAll();
-      pendingCount = list.length;
-      $('pendingCount').textContent = pendingCount;
-      $('pendingBanner').classList.toggle('show', pendingCount > 0);
+      $('pendingCount').textContent = list.length;
+      $('pendingBanner').classList.toggle('show', list.length > 0);
     }
 
     function updateConnectionUI() {
@@ -1227,11 +1186,33 @@
       $('statusText').textContent = online ? 'En línea' : 'Sin red';
     }
 
+    /* ================= SINCRONIZACIÓN SILENCIOSA DE MATERIALES ================= */
+    async function silentSyncMaterials() {
+      const url = getScriptUrl();
+      if (!url || !navigator.onLine) return;
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.materiales) && json.materiales.length > 0) {
+          materiales = json.materiales;
+          localStorage.setItem(STORE_KEYS.materials, JSON.stringify(materiales));
+          [1, 2].forEach(ens => {
+            stations[ens].forEach(sku => {
+              const sel = document.querySelector(`[data-sku="${sku.uid}"] select`);
+              if (sel) sel.innerHTML = buildMaterialOptions(sku.codigo);
+            });
+          });
+        }
+      } catch {
+        // Silencioso: mantiene los 19 materiales cargados localmente sin mostrar alertas
+      }
+    }
+
     /* ================= RENDER DE ENSACADORA 1 Y 2 ================= */
     function isSkuStarted(sku) {
       return Boolean(
         sku.of.trim() ||
-        sku.silo.trim() ||
+        sku.silos.length > 0 ||
         sku.codigo.trim() ||
         sku.material.trim() ||
         sku.lote.trim() ||
@@ -1283,18 +1264,29 @@
     function renderStation(ens) {
       const container = $(`skusEns${ens}`);
       const skus = stations[ens];
+      const allowed = ALLOWED_SILOS[ens];
 
       container.innerHTML = skus.map((sku, idx) => {
         const baseCount = sku.photos.filter(p => !p.isExtra).length;
         const isBaseFull = baseCount >= BASE_PHOTOS_PER_SKU;
-        const showRemove = skus.length > 1;
         const hasMultiple = skus.length > 1;
+        const siloMeta = getSiloStatusMeta(ens, sku.silos);
+
+        const siloChipsHtml = allowed.map(num => `
+          <button type="button"
+            class="silo-chip ${sku.silos.includes(num) ? 'active' : ''}"
+            data-silo="${num}"
+            onclick="toggleSkuSilo(${ens}, '${sku.uid}', ${num})">
+            <span class="silo-sub">Silo</span>
+            <span class="silo-num">${num}</span>
+          </button>
+        `).join('');
 
         const thumbsHtml = sku.photos.length
           ? `<div class="thumb-grid">
               ${sku.photos.map(p => `
                 <div class="thumb-card">
-                  <img src="${p.dataUrl}" alt="${escapeHtml(p.label)}" onclick="viewPhoto('${escapeHtml(p.dataUrl)}')">
+                  <img src="${p.dataUrl}" alt="${escapeHtml(p.label)}" onclick="viewPhotoById(${ens}, '${sku.uid}', '${p.id}')">
                   <span class="thumb-tag">${escapeHtml(p.label)}</span>
                   <button type="button" class="thumb-del" onclick="removePhoto(${ens}, '${sku.uid}', '${p.id}')" title="Borrar foto">×</button>
                 </div>
@@ -1307,20 +1299,25 @@
             ${(hasMultiple || idx > 0) ? `
               <div class="sku-head">
                 <span class="sku-label">SKU ${idx + 1} ${sku.codigo ? '· ' + escapeHtml(sku.codigo) : ''}</span>
-                ${showRemove ? `<button type="button" class="btn-remove-sku" onclick="removeSku(${ens}, '${sku.uid}')">× Quitar</button>` : ''}
+                ${hasMultiple ? `<button type="button" class="btn-remove-sku" onclick="removeSku(${ens}, '${sku.uid}')">× Quitar</button>` : ''}
               </div>
             ` : ''}
 
-            <div class="grid-2 field">
-              <div>
-                <label>Orden de Fabricación <span class="req">*</span></label>
-                <input type="text" value="${escapeHtml(sku.of)}" placeholder="Ej. OF-045"
-                  oninput="updateSkuField(${ens}, '${sku.uid}', 'of', this.value)">
-              </div>
-              <div>
-                <label>Silo <span class="req">*</span></label>
-                <input type="text" value="${escapeHtml(sku.silo)}" placeholder="Ej. Silo 3"
-                  oninput="updateSkuField(${ens}, '${sku.uid}', 'silo', this.value)">
+            <div class="field">
+              <label>Orden de Fabricación <span class="req">*</span></label>
+              <input type="text" value="${escapeHtml(sku.of)}" placeholder="Ej. OF-045"
+                oninput="updateSkuField(${ens}, '${sku.uid}', 'of', this.value)">
+            </div>
+
+            <div class="field">
+              <div id="siloBox_${sku.uid}" class="silo-box ${siloMeta.boxClass}">
+                <div class="silo-label-row">
+                  <label>Silo(s) <span class="req">*</span></label>
+                  <span id="siloStatus_${sku.uid}" class="silo-status ${siloMeta.pillClass}">${escapeHtml(siloMeta.text)}</span>
+                </div>
+                <div class="silo-grid">
+                  ${siloChipsHtml}
+                </div>
               </div>
             </div>
 
@@ -1416,6 +1413,43 @@
       updateProgressAndBadges();
     };
 
+    window.toggleSkuSilo = function (ens, uid, siloNum) {
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+      const allowed = ALLOWED_SILOS[ens];
+
+      if (!allowed.includes(siloNum)) {
+        showToast(`⚠️ Silo ${siloNum} no válido para Ensacadora ${ens}. Permitidos: ${allowed.join(', ')}.`);
+        return;
+      }
+
+      if (sku.silos.includes(siloNum)) {
+        sku.silos = sku.silos.filter(n => n !== siloNum);
+      } else {
+        if (sku.silos.length >= MAX_SILOS_PER_SKU) {
+          showToast(`⚠️ Máximo ${MAX_SILOS_PER_SKU} silos por SKU en Ensacadora ${ens}. Desmarca uno para cambiarlo.`);
+          return;
+        }
+        sku.silos = [...sku.silos, siloNum].sort((a, b) => a - b);
+      }
+
+      const box = $(`siloBox_${uid}`);
+      const pill = $(`siloStatus_${uid}`);
+      if (box && pill) {
+        const meta = getSiloStatusMeta(ens, sku.silos);
+        box.classList.remove('valid', 'invalid');
+        pill.classList.remove('valid', 'error');
+        if (meta.boxClass) box.classList.add(meta.boxClass);
+        if (meta.pillClass) pill.classList.add(meta.pillClass);
+        pill.textContent = meta.text;
+        box.querySelectorAll('.silo-chip').forEach(btn => {
+          const n = parseInt(btn.dataset.silo, 10);
+          btn.classList.toggle('active', sku.silos.includes(n));
+        });
+      }
+      updateProgressAndBadges();
+    };
+
     window.selectSkuMaterial = function (ens, uid, codigo) {
       const sku = findSku(ens, uid);
       if (!sku) return;
@@ -1440,7 +1474,7 @@
       const sku = findSku(ens, uid);
       if (!sku) return;
       if (sku.tipos.includes(tipo)) {
-        if (sku.tipos.length === 1) return; // al menos 1 tipo
+        if (sku.tipos.length === 1) return;
         sku.tipos = sku.tipos.filter(t => t !== tipo);
         btn.classList.remove('active');
       } else {
@@ -1474,7 +1508,6 @@
       const sku = findSku(ens, uid);
       if (!sku) return;
       sku.photos = sku.photos.filter(p => p.id !== photoId);
-      // Re-etiquetar ordenadamente
       let b = 0, ex = 0;
       sku.photos.forEach(p => {
         if (!p.isExtra) { b++; p.label = `Foto ${b}`; }
@@ -1483,8 +1516,12 @@
       renderStation(ens);
     };
 
-    window.viewPhoto = function (src) {
-      $('photoModalImg').src = src;
+    window.viewPhotoById = function (ens, uid, photoId) {
+      const sku = findSku(ens, uid);
+      if (!sku) return;
+      const ph = sku.photos.find(p => p.id === photoId);
+      if (!ph) return;
+      $('photoModalImg').src = ph.dataUrl;
       $('photoModal').classList.add('open');
     };
 
@@ -1513,7 +1550,7 @@
           ensacadora: `Ensacadora ${ens}`,
           skuNum: `SKU ${idx}`,
           of: sku.of.trim() || 'S/OF',
-          silo: sku.silo.trim() || 'S/Silo',
+          silo: formatSilos(sku.silos) || 'S/Silo',
           codigo: sku.codigo || '-',
           lote: sku.lote.trim() || '-',
           material: sku.material || 'Sin material',
@@ -1553,7 +1590,6 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
 
-            // Banda inferior corporativa azul translúcida
             const pad = Math.max(12, Math.round(w * 0.02));
             const fontSize = Math.max(14, Math.round(w * 0.023));
             const lineH = Math.round(fontSize * 1.38);
@@ -1561,7 +1597,7 @@
 
             const lines = [
               `${meta.ensacadora} · ${meta.skuNum} (${meta.label})   |   ${meta.fechaHora}   |   Turno ${meta.turno}`,
-              `OF: ${meta.of}  •  Silo: ${meta.silo}  •  Cód: ${meta.codigo}  •  Lote: ${meta.lote}  •  Vence: ${meta.vencimiento}`,
+              `OF: ${meta.of}  •  ${meta.silo}  •  Cód: ${meta.codigo}  •  Lote: ${meta.lote}  •  Vence: ${meta.vencimiento}`,
               `${matShort}   |   ${meta.analista}   |   ${meta.estatus}`
             ];
 
@@ -1586,7 +1622,7 @@
       });
     }
 
-    /* ================= ARMAR REPORTE ACTIVO ================= */
+    /* ================= ARMAR Y VALIDAR REPORTE ACTIVO ================= */
     function collectActiveReport(validateStrict = true) {
       const dt = getLocalDateParts();
       const fecha = $('fechaInput').value || dt.isoDate;
@@ -1603,28 +1639,55 @@
       const items = [];
       for (const ens of [1, 2]) {
         const skus = stations[ens];
+        const allowed = ALLOWED_SILOS[ens];
         for (let i = 0; i < skus.length; i++) {
           const s = skus[i];
           if (!isSkuStarted(s)) continue;
+
+          const silosValidos = s.silos.length >= 1 &&
+            s.silos.length <= MAX_SILOS_PER_SKU &&
+            s.silos.every(n => allowed.includes(n));
+
           if (validateStrict) {
-            if (!s.of.trim() || !s.silo.trim() || !s.material.trim() || !s.lote.trim()) {
-              showToast(`Completa OF, Silo, Material y Lote en Ensacadora ${ens} (SKU ${i + 1}).`);
+            if (!s.of.trim()) {
+              showToast(`Ingresa la Orden de Fabricación en Ensacadora ${ens} (SKU ${i + 1}).`);
+              return null;
+            }
+            if (!silosValidos) {
+              const box = $(`siloBox_${s.uid}`);
+              const pill = $(`siloStatus_${s.uid}`);
+              if (box) {
+                box.classList.remove('valid');
+                box.classList.add('invalid');
+                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+              if (pill) {
+                pill.classList.remove('valid');
+                pill.classList.add('error');
+                pill.textContent = `Elige 1–${MAX_SILOS_PER_SKU}: ${allowed.join(', ')}`;
+              }
+              showToast(`Selecciona entre 1 y ${MAX_SILOS_PER_SKU} silos válidos (${allowed.join(', ')}) en Ensacadora ${ens}.`);
+              return null;
+            }
+            if (!s.material.trim() || !s.lote.trim()) {
+              showToast(`Selecciona Material y Lote en Ensacadora ${ens} (SKU ${i + 1}).`);
               return null;
             }
           }
+
           items.push({
             id: `INS-${dt.stampId}-E${ens}S${i + 1}`,
             ensacadora: `Ensacadora ${ens}`,
             skuNum: i + 1,
             of: s.of.trim(),
-            silo: s.silo.trim(),
+            silo: formatSilos(s.silos),
             codigo: s.codigo.trim(),
             material: s.material.trim(),
             lote: s.lote.trim(),
             tipoInspeccion: s.tipos.join(', ') || 'Empaque',
             estatus: s.estatus || 'Conforme',
             observaciones: s.observaciones.trim(),
-            photos: s.photos.map((p, pi) => ({
+            photos: s.photos.map(p => ({
               name: `E${ens}_SKU${i + 1}_${p.label.replace(/\s+/g, '')}_${dt.stampId}.jpg`,
               label: p.label,
               isExtra: p.isExtra,
@@ -1694,7 +1757,7 @@
       ];
       report.items.forEach(item => {
         lines.push(`*${item.ensacadora} · SKU ${item.skuNum}*`);
-        lines.push(`• OF: ${item.of || '-'} | Silo: ${item.silo || '-'}`);
+        lines.push(`• OF: ${item.of || '-'} | ${item.silo || 'S/Silo'}`);
         lines.push(`• ${item.codigo || '-'} — ${item.material || '-'} (Lote ${item.lote || '-'})`);
         lines.push(`• ${statusEmoji(item.estatus)} ${item.estatus} | Fotos: ${item.photos.length}`);
         if (item.observaciones) lines.push(`• Obs: ${item.observaciones}`);
@@ -1725,7 +1788,6 @@
         }
       }
 
-      // Respaldo: descarga las imágenes y abre WhatsApp con el texto formateado
       if (files.length > 0) {
         files.forEach((f, idx) => {
           setTimeout(() => {
@@ -1761,7 +1823,6 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
 
-      // Encabezado Polar
       doc.setFillColor(0, 45, 114);
       doc.rect(0, 0, 210, 32, 'F');
       doc.setFillColor(0, 149, 217);
@@ -1777,7 +1838,6 @@
       doc.text(report.reportId, 196, 14, { align: 'right' });
       doc.text(`Fecha: ${formatDisplayDate(report.fecha)}`, 196, 22, { align: 'right' });
 
-      // Datos generales
       doc.setFillColor(242, 246, 251);
       doc.rect(14, 41, 182, 16, 'F');
       doc.setDrawColor(182, 202, 224);
@@ -1813,7 +1873,7 @@
         doc.setTextColor(16, 42, 67);
         doc.setFontSize(8.8);
         doc.setFont('helvetica', 'bold');
-        doc.text(`OF: ${item.of || '-'}    |    Silo: ${item.silo || '-'}    |    Tipo: ${item.tipoInspeccion}`, 18, y + 5.5);
+        doc.text(`OF: ${item.of || '-'}    |    ${item.silo || 'S/Silo'}    |    Tipo: ${item.tipoInspeccion}`, 18, y + 5.5);
         doc.setFont('helvetica', 'normal');
         doc.text(matLines, 18, y + 10.5);
         if (obsLines.length) {
@@ -1822,7 +1882,6 @@
         }
         y += boxH + 4;
 
-        // Cuadrícula de fotos (2 por fila, respetando relación de aspecto)
         if (item.photos.length > 0) {
           const colW = 88;
           const maxH = 62;
@@ -1863,13 +1922,12 @@
         y += 4;
       }
 
-      // Pie en todas las páginas
       const pageCount = doc.internal.getNumberOfPages();
       for (let p = 1; p <= pageCount; p++) {
         doc.setPage(p);
         doc.setFontSize(8);
         doc.setTextColor(123, 143, 163);
-        doc.text('Empresas Polar · Inspección Empaque v3.0 (Retención 3 meses)', 14, 290);
+        doc.text('Empresas Polar · Inspección Empaque v3.1 (Retención 3 meses)', 14, 290);
         doc.text(`Página ${p} de ${pageCount}`, 196, 290, { align: 'right' });
       }
 
@@ -1946,7 +2004,6 @@
         btn.textContent = '📄 PDF + Nube';
       }
 
-      // Ofrece compartir/descargar el PDF en el teléfono inmediatamente
       if (pdfBlob) {
         await shareOrDownloadBlob(pdfBlob, pdfName, 'Reporte Inspección Empaque');
       }
@@ -1959,12 +2016,20 @@
       renderStation(2);
     }
 
+    function safeDriveAnchor(url, label) {
+      if (!url || !/^https:\/\/(drive|docs)\.google\.com\//i.test(url)) return '';
+      return `<a class="drive-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+    }
+
     function showLastSaved(report, note, pdfUrl) {
       $('lastSavedCard').classList.remove('hidden');
       const linkHtml = safeDriveAnchor(pdfUrl, '📄 Ver PDF en Google Drive');
+      const detail = report.items
+        .map(it => `${escapeHtml(it.ensacadora)} (${escapeHtml(it.silo)})`)
+        .join(' · ');
       $('lastSavedSummary').innerHTML =
         `<strong>${escapeHtml(report.reportId)}</strong> · ${escapeHtml(formatDisplayDate(report.fecha))} · Turno ${escapeHtml(report.turno)}<br>` +
-        `SKUs registrados: ${report.items.length} | Vence: ${escapeHtml(formatDisplayDate(report.fechaVencimiento))}<br>` +
+        `${detail} | Vence: ${escapeHtml(formatDisplayDate(report.fechaVencimiento))}<br>` +
         `<em>${escapeHtml(note)}</em>` +
         (linkHtml ? `<div class="record-links">${linkHtml}</div>` : '');
     }
@@ -1998,237 +2063,6 @@
       showToast(fail === 0
         ? `✅ ${ok} reporte(s) sincronizado(s)`
         : `Subidos ${ok}, pendientes ${fail}`);
-      if (ok > 0) fetchRecords();
-    }
-
-    /* ================= HISTORIAL / REGISTROS ================= */
-    function safeDriveAnchor(url, label) {
-      if (!url || !/^https:\/\/(drive|docs)\.google\.com\//i.test(url)) return '';
-      return `<a class="drive-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
-    }
-
-    function parseDriveLinks(text) {
-      if (!text) return '';
-      const parts = String(text).split('|').map(s => s.trim()).filter(Boolean);
-      return parts.map(part => {
-        const m = part.match(/^(.*?):\s*(https:\/\/\S+)$/);
-        if (!m) return '';
-        return safeDriveAnchor(m[2], m[1].trim() || 'Archivo');
-      }).join('');
-    }
-
-    async function fetchRecords() {
-      const url = getScriptUrl();
-      if (!url) {
-        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
-        renderRecords();
-        return;
-      }
-      $('recordsList').innerHTML = '<div class="empty">Cargando desde Google Sheets...</div>';
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Error');
-        allRecords = Array.isArray(json.records) ? json.records : [];
-        localStorage.setItem(STORE_KEYS.cache, JSON.stringify(allRecords));
-        if (Array.isArray(json.materiales) && json.materiales.length > 0) {
-          materiales = json.materiales;
-          localStorage.setItem(STORE_KEYS.materials, JSON.stringify(materiales));
-          renderStation(1);
-          renderStation(2);
-        }
-        renderRecords();
-      } catch {
-        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
-        renderRecords();
-        showToast('Mostrando copia local (sin conexión con Sheets)');
-      }
-    }
-
-    function getFilteredRecords() {
-      const t = $('filterTurno').value;
-      const e = $('filterEnsacadora').value;
-      const s = $('filterEstatus').value;
-      return allRecords.filter(r =>
-        (!t || r.turno === t) &&
-        (!e || r.linea === e) &&
-        (!s || r.estatus === s)
-      );
-    }
-
-    function renderRecords() {
-      const filtered = getFilteredRecords();
-      $('recordsCountChip').textContent = `${filtered.length} reg.`;
-      $('kpiTotal').textContent = filtered.length;
-      $('kpiOk').textContent = filtered.filter(r => r.estatus === 'Conforme').length;
-      $('kpiWarn').textContent = filtered.filter(r => r.estatus === 'Con Observación').length;
-      $('kpiErr').textContent = filtered.filter(r => r.estatus === 'No Conforme').length;
-
-      if (!filtered.length) {
-        $('recordsList').innerHTML = '<div class="empty">No hay registros para estos filtros.</div>';
-        return;
-      }
-
-      $('recordsList').innerHTML = filtered.map((r, idx) => {
-        const cls = r.estatus === 'Conforme' ? 'ok' : (r.estatus === 'Con Observación' ? 'warn' : 'err');
-        const matLine = r.material
-          ? `<div class="record-mat">${escapeHtml(r.codigo || '')} · ${escapeHtml(r.material)}${r.lote ? ' — Lote ' + escapeHtml(r.lote) : ''}</div>`
-          : '';
-        const linksHtml = parseDriveLinks(r.fotosDrive);
-        return `
-          <article class="record-item estatus-${cls}">
-            <div class="record-head">
-              <div>
-                <div class="record-id">${escapeHtml(r.id)} · ${escapeHtml(r.fechaHora)}</div>
-                <div class="record-line">${escapeHtml(r.linea)}</div>
-              </div>
-              <span class="badge badge-${cls}">${statusEmoji(r.estatus)} ${escapeHtml(r.estatus)}</span>
-            </div>
-            ${matLine}
-            <div class="record-meta">
-              ${r.of ? `<strong>OF:</strong> ${escapeHtml(r.of)} &nbsp;|&nbsp; ` : ''}
-              ${r.silo ? `<strong>Silo:</strong> ${escapeHtml(r.silo)} &nbsp;|&nbsp; ` : ''}
-              <strong>Turno:</strong> ${escapeHtml(r.turno)}<br>
-              <strong>Analista:</strong> ${escapeHtml(r.analista)}
-              ${r.fechaVencimiento ? ` &nbsp;|&nbsp; <strong>Vence:</strong> ${escapeHtml(formatDisplayDate(r.fechaVencimiento))}` : ''}
-            </div>
-            ${r.observaciones ? `<div class="record-obs">${escapeHtml(r.observaciones)}</div>` : ''}
-            ${linksHtml ? `<div class="record-links">${linksHtml}</div>` : ''}
-            <div class="grid-2" style="margin-top:8px;">
-              <button type="button" class="btn-secondary wa" onclick="shareRowWa(${idx})">💬 WhatsApp</button>
-              <button type="button" class="btn-secondary pdf" onclick="exportRowPdf(${idx})">📄 PDF Ficha</button>
-            </div>
-          </article>
-        `;
-      }).join('');
-      window._visibleRecords = filtered;
-    }
-
-    window.shareRowWa = function (idx) {
-      const r = (window._visibleRecords || [])[idx];
-      if (!r) return;
-      const lines = [
-        `🔵 *REPORTE DE INSPECCIÓN*`,
-        `🏭 ${r.linea} | OF: ${r.of || '-'} | Silo: ${r.silo || '-'}`,
-        `📅 ${r.fechaHora} | Turno ${r.turno}`,
-        `📦 ${r.codigo || '-'} — ${r.material || '-'} (Lote ${r.lote || '-'})`,
-        `👤 Analista: ${r.analista || '-'}`,
-        `${statusEmoji(r.estatus)} Estatus: ${r.estatus}`,
-        r.observaciones ? `📝 ${r.observaciones}` : ''
-      ].filter(Boolean);
-      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-    };
-
-    window.exportRowPdf = async function (idx) {
-      const r = (window._visibleRecords || [])[idx];
-      if (!r) return;
-      try {
-        const rep = {
-          reportId: r.id,
-          fecha: String(r.fechaHora || '').slice(0, 10),
-          fechaVencimiento: r.fechaVencimiento,
-          turno: r.turno,
-          analista: r.analista,
-          items: [{
-            ensacadora: r.linea || '-',
-            skuNum: 1,
-            of: r.of || '-',
-            silo: r.silo || '-',
-            codigo: r.codigo || '-',
-            material: r.material || '-',
-            lote: r.lote || '-',
-            tipoInspeccion: r.tipoInspeccion || '-',
-            estatus: r.estatus || '-',
-            observaciones: r.observaciones || '',
-            photos: []
-          }]
-        };
-        const blob = await buildReportPdf(rep);
-        await shareOrDownloadBlob(blob, `${r.id}.pdf`, `Ficha ${r.id}`);
-      } catch {
-        showToast('No se pudo generar el PDF.');
-      }
-    };
-
-    function shareWhatsAppSummary() {
-      const list = getFilteredRecords();
-      if (!list.length) return showToast('No hay registros para compartir.');
-      const ok = list.filter(r => r.estatus === 'Conforme').length;
-      const warn = list.filter(r => r.estatus === 'Con Observación').length;
-      const err = list.filter(r => r.estatus === 'No Conforme').length;
-      const lines = [
-        `🔵 *RESUMEN DE INSPECCIONES — PROCRÍA*`,
-        `📊 Total: ${list.length} | ✅ ${ok} | ⚠️ ${warn} | ❌ ${err}`,
-        ``,
-        ...list.slice(0, 12).map(r => `${statusEmoji(r.estatus)} ${r.linea} · ${r.codigo || ''} (L${r.lote || '-'}) OF ${r.of || '-'} — ${r.analista}`)
-      ];
-      if (list.length > 12) lines.push(`...y ${list.length - 12} más en Google Sheets.`);
-      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-    }
-
-    function exportTablePdf() {
-      const list = getFilteredRecords();
-      if (!list.length) return showToast('No hay registros para exportar.');
-      if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      doc.setFillColor(0, 45, 114);
-      doc.rect(0, 0, 297, 20, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(13);
-      doc.setFont('helvetica', 'bold');
-      doc.text('HISTORIAL DE INSPECCIÓN — ENSACADORAS 1 Y 2 (PROCRÍA)', 12, 13);
-      doc.setFontSize(8.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`Registros: ${list.length} | Generado: ${getLocalDateParts().display}`, 285, 13, { align: 'right' });
-
-      let y = 26;
-      const drawHeader = () => {
-        doc.setFillColor(0, 87, 184);
-        doc.rect(12, y, 273, 8, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(7.5);
-        doc.setFont('helvetica', 'bold');
-        doc.text('Fecha/Hora', 14, y + 5.2);
-        doc.text('Turno', 42, y + 5.2);
-        doc.text('Estación', 54, y + 5.2);
-        doc.text('OF', 79, y + 5.2);
-        doc.text('Silo', 99, y + 5.2);
-        doc.text('Cód.', 115, y + 5.2);
-        doc.text('Lote', 128, y + 5.2);
-        doc.text('Material', 138, y + 5.2);
-        doc.text('Analista', 208, y + 5.2);
-        doc.text('Estatus', 240, y + 5.2);
-        doc.text('Vence', 265, y + 5.2);
-        y += 8;
-      };
-      drawHeader();
-
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(16, 42, 67);
-      doc.setFontSize(7.2);
-      list.forEach((r, i) => {
-        const matLines = doc.splitTextToSize(String(r.material || '-'), 67);
-        const h = Math.max(6.8, matLines.length * 3.6 + 2.4);
-        if (y + h > 195) { doc.addPage(); y = 14; drawHeader(); doc.setFont('helvetica', 'normal'); doc.setTextColor(16, 42, 67); doc.setFontSize(7.2); }
-        if (i % 2 === 1) { doc.setFillColor(242, 246, 251); doc.rect(12, y, 273, h, 'F'); }
-        doc.setDrawColor(213, 224, 236);
-        doc.rect(12, y, 273, h);
-        doc.text(String(r.fechaHora || '').slice(0, 16), 14, y + 4.5);
-        doc.text(String(r.turno || ''), 42, y + 4.5);
-        doc.text(String(r.linea || ''), 54, y + 4.5);
-        doc.text(String(r.of || '-').slice(0, 10), 79, y + 4.5);
-        doc.text(String(r.silo || '-').slice(0, 9), 99, y + 4.5);
-        doc.text(String(r.codigo || '-'), 115, y + 4.5);
-        doc.text(String(r.lote || '-'), 128, y + 4.5);
-        doc.text(matLines, 138, y + 4.5);
-        doc.text(String(r.analista || '').slice(0, 17), 208, y + 4.5);
-        doc.text(String(r.estatus || ''), 240, y + 4.5);
-        doc.text(formatDisplayDate(r.fechaVencimiento), 265, y + 4.5);
-        y += h;
-      });
-      const dt = getLocalDateParts();
-      shareOrDownloadBlob(doc.output('blob'), `Inspecciones_Ensacadoras_${dt.year}${dt.month}${dt.day}.pdf`, 'Historial');
     }
 
     /* ================= EVENTOS ================= */
@@ -2238,29 +2072,6 @@
     $('btnWaImages').addEventListener('click', handleWhatsAppImages);
     $('btnPdfCloud').addEventListener('click', handlePdfAndCloud);
     $('btnSyncPending').addEventListener('click', syncPendingQueue);
-
-    $('tabForm').addEventListener('click', () => {
-      $('tabForm').classList.add('active');
-      $('tabList').classList.remove('active');
-      $('viewForm').classList.remove('hidden');
-      $('viewList').classList.add('hidden');
-      $('bottomBar').classList.remove('hidden');
-    });
-    $('tabList').addEventListener('click', () => {
-      $('tabList').classList.add('active');
-      $('tabForm').classList.remove('active');
-      $('viewList').classList.remove('hidden');
-      $('viewForm').classList.add('hidden');
-      $('bottomBar').classList.add('hidden');
-      fetchRecords();
-    });
-
-    $('btnRefreshList').addEventListener('click', fetchRecords);
-    $('btnWaSummary').addEventListener('click', shareWhatsAppSummary);
-    $('btnExportListPdf').addEventListener('click', exportTablePdf);
-    $('filterTurno').addEventListener('change', renderRecords);
-    $('filterEnsacadora').addEventListener('change', renderRecords);
-    $('filterEstatus').addEventListener('change', renderRecords);
 
     $('btnConfig').addEventListener('click', () => {
       $('scriptUrlInput').value = getScriptUrl();
@@ -2272,6 +2083,7 @@
       localStorage.setItem(STORE_KEYS.url, val);
       $('configModal').classList.remove('open');
       showToast(val ? 'URL guardada' : 'URL restablecida');
+      silentSyncMaterials();
     });
 
     window.addEventListener('online', () => { updateConnectionUI(); refreshPendingBanner(); });
@@ -2286,6 +2098,7 @@
     renderStation(2);
     updateConnectionUI();
     refreshPendingBanner();
+    silentSyncMaterials();
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
