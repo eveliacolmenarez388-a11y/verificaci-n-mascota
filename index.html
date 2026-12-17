@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#002D72">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Inspección Empaque, Codificación y Sellado</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23002D72'/%3E%3Ccircle cx='96' cy='96' r='56' fill='%230057B8'/%3E%3Cpath d='M70 98l18 18 36-40' stroke='white' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --polar-navy: #002D72;
+      --polar-blue: #0057B8;
+      --polar-sky: #0095D9;
+      --bg: #F2F6FB;
+      --surface: #FFFFFF;
+      --text: #102A43;
+      --muted: #52677D;
+      --border: #D9E2EC;
+      --ok-bg: #E6F6EC;
+      --ok-text: #0F6A36;
+      --ok-border: #7AD09B;
+      --warn-bg: #FFF5E0;
+      --warn-text: #945B00;
+      --warn-border: #F5C36B;
+      --err-bg: #FDECEC;
+      --err-text: #A61B1B;
+      --err-border: #F29B9B;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(0, 45, 114, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 28px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--polar-navy) 0%, var(--polar-blue) 70%, var(--polar-sky) 100%);
+      color: #fff;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(0, 45, 114, 0.22);
+    }
+
+    .header-top {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      line-height: 1.15;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      opacity: 0.88;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+    .dot.offline { background: #FBBF24; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .tabs {
+      max-width: 680px;
+      margin: 12px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--polar-navy);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .banner.show { display: flex; }
+
+    .banner button {
+      background: #D97706;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .clock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #EAF2FB;
+      border: 1px solid #C8DDF5;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--polar-navy);
+    }
+
+    .clock-bar strong { font-size: 13px; letter-spacing: 0.2px; }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--polar-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--polar-blue);
+      box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.12);
+    }
+
+    textarea { resize: vertical; min-height: 84px; }
+
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s ease;
+    }
+
+    .choice-btn.active {
+      background: var(--polar-blue);
+      color: #fff;
+      border-color: var(--polar-navy);
+    }
+
+    .estatus-btn[data-value="Conforme"].active {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+    .estatus-btn[data-value="Con Observación"].active {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+    .estatus-btn[data-value="No Conforme"].active {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 87, 184, 0.28);
+    }
+
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--polar-navy);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-wa {
+      background: #E8F8EE;
+      color: #128C4A;
+      border-color: #9EE0B8;
+    }
+
+    .btn-pdf {
+      background: #EEF4FC;
+      color: var(--polar-navy);
+      border-color: #BCD3EE;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .kpi .num { font-size: 18px; font-weight: 800; color: var(--polar-navy); }
+    .kpi .lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .kpi.ok .num { color: var(--ok-text); }
+    .kpi.warn .num { color: var(--warn-text); }
+    .kpi.err .num { color: var(--err-text); }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .record-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--polar-blue);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .record-item.estatus-ok { border-left-color: #16A34A; }
+    .record-item.estatus-warn { border-left-color: #D97706; }
+    .record-item.estatus-err { border-left-color: #DC2626; }
+
+    .record-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .record-id { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .record-line { font-size: 14px; font-weight: 800; color: var(--polar-navy); }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); }
+    .badge-pending { background: #E2E8F0; color: #334155; margin-left: 4px; }
+
+    .record-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .record-obs {
+      margin-top: 6px;
+      padding: 7px 9px;
+      background: #F8FAFC;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .hidden { display: none !important; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 12px;
+      font-size: 13px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 42, 67, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 17px; color: var(--polar-navy); }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--polar-navy);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 45, 114, 0.35);
+      transition: transform 0.25s ease;
+      z-index: 60;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    #captureArea {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 600px;
+      background: #FFFFFF;
+      border: 2px solid var(--polar-navy);
+      border-radius: 14px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .cap-header {
+      background: linear-gradient(135deg, #002D72 0%, #0057B8 75%, #0095D9 100%);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cap-body { padding: 20px 22px; }
+    .cap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .cap-box {
+      background: #F4F7FB;
+      border: 1px solid #D9E2EC;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .cap-box small { display: block; font-size: 11px; color: #52677D; font-weight: 700; text-transform: uppercase; }
+    .cap-box span { display: block; font-size: 15px; color: #102A43; font-weight: 700; margin-top: 3px; }
+    .cap-status {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .cap-obs {
+      background: #F8FAFC;
+      border: 1px solid #D9E2EC;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 64px;
+      font-size: 14px;
+      color: #102A43;
+      white-space: pre-wrap;
+    }
+    .cap-footer {
+      border-top: 1px solid #E2E8F0;
+      padding: 10px 22px;
+      font-size: 11px;
+      color: #64748B;
+      display: flex;
+      justify-content: space-between;
+      background: #F8FAFC;
+    }
+
+    footer.app-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      padding: 0 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🔵</div>
+        <div>
+          <h1>Inspección de Empaque</h1>
+          <p>Codificación y Sellado · Base Google Sheets</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">En línea</span></span>
+        <button id="btnConfig" class="icon-btn" title="Configurar URL de Google Sheets">⚙️</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button id="tabForm" class="tab-btn active" type="button">➕ Nueva Inspección</button>
+      <button id="tabList" class="tab-btn" type="button">📋 Registros</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="pendingBanner" class="banner">
+      <span>⚠️ <span id="pendingCount">0</span> registro(s) pendiente(s) por subir</span>
+      <button id="btnSyncPending" type="button">Sincronizar</button>
+    </div>
+
+    <section id="viewForm">
+      <div class="card">
+        <div class="clock-bar">
+          <span>Fecha y hora automática</span>
+          <strong id="clockDisplay">--/--/---- --:--</strong>
+        </div>
+
+        <form id="inspectionForm">
+          <div class="field">
+            <label>Turno</label>
+            <div class="seg-grid-2">
+              <button type="button" class="choice-btn turno-btn" data-value="6-18">☀️ 6-18 (Diurno)</button>
+              <button type="button" class="choice-btn turno-btn" data-value="18-6">🌙 18-6 (Nocturno)</button>
+            </div>
+            <input type="hidden" id="turnoValue" required>
+          </div>
+
+          <div class="field">
+            <label for="analista">Analista / Operador</label>
+            <input type="text" id="analista" placeholder="Ej: Nombre y apellido" required autocomplete="name">
+          </div>
+
+          <div class="field">
+            <label for="linea">Línea / Equipo / Silo</label>
+            <input type="text" id="linea" placeholder="Ej: Línea 1, Empacadora A, Codificadora 2..." required list="lineasSugeridas">
+            <datalist id="lineasSugeridas">
+              <option value="Línea 1">
+              <option value="Línea 2">
+              <option value="Línea 3">
+              <option value="Empacadora">
+              <option value="Codificadora">
+              <option value="Selladora">
+            </datalist>
+          </div>
+
+          <div class="field">
+            <label>Tipo de Inspección (marca una o varias)</label>
+            <div class="seg-grid-3">
+              <button type="button" class="choice-btn tipo-chip active" data-value="Empaque">📦 Empaque</button>
+              <button type="button" class="choice-btn tipo-chip" data-value="Codificación">🏷️ Codificación</button>
+              <button type="button" class="choice-btn tipo-chip" data-value="Sellado">🔒 Sellado</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Estatus</label>
+            <div class="seg-grid-3">
+              <button type="button" class="choice-btn estatus-btn active" data-value="Conforme">✅ Conforme</button>
+              <button type="button" class="choice-btn estatus-btn" data-value="Con Observación">⚠️ Observación</button>
+              <button type="button" class="choice-btn estatus-btn" data-value="No Conforme">❌ No Conforme</button>
+            </div>
+            <input type="hidden" id="estatusValue" value="Conforme" required>
+          </div>
+
+          <div class="field">
+            <label for="observaciones">Observaciones</label>
+            <textarea id="observaciones" placeholder="Detalla lote, nitidez del código, estado del sellado o cualquier novedad..."></textarea>
+          </div>
+
+          <button id="btnSubmit" class="btn-primary" type="submit">💾 Guardar en Google Sheets</button>
+
+          <div class="actions-row">
+            <button id="btnWaCurrent" type="button" class="btn-secondary btn-wa">💬 WhatsApp</button>
+            <button id="btnPngCurrent" type="button" class="btn-secondary btn-pdf">🖼️ Imagen PNG</button>
+            <button id="btnPdfCurrent" type="button" class="btn-secondary btn-pdf">📄 Exportar PDF</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="lastSavedCard" class="card hidden">
+        <div style="font-size:13px;font-weight:700;color:var(--ok-text);margin-bottom:6px;">
+          ✅ Último registro procesado
+        </div>
+        <div id="lastSavedSummary" style="font-size:13px;color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <section id="viewList" class="hidden">
+      <div class="card">
+        <div class="kpi-grid">
+          <div class="kpi"><div id="kpiTotal" class="num">0</div><div class="lbl">Total</div></div>
+          <div class="kpi ok"><div id="kpiOk" class="num">0</div><div class="lbl">Conforme</div></div>
+          <div class="kpi warn"><div id="kpiWarn" class="num">0</div><div class="lbl">Observ.</div></div>
+          <div class="kpi err"><div id="kpiErr" class="num">0</div><div class="lbl">No Conf.</div></div>
+        </div>
+
+        <div class="filters">
+          <select id="filterTurno">
+            <option value="">Todos los turnos</option>
+            <option value="6-18">Turno 6-18</option>
+            <option value="18-6">Turno 18-6</option>
+          </select>
+          <select id="filterEstatus">
+            <option value="">Todos los estatus</option>
+            <option value="Conforme">✅ Conforme</option>
+            <option value="Con Observación">⚠️ Con Observación</option>
+            <option value="No Conforme">❌ No Conforme</option>
+          </select>
+        </div>
+
+        <div class="actions-row" style="margin-top:0;margin-bottom:12px;">
+          <button id="btnRefreshList" type="button" class="btn-secondary">🔄 Actualizar</button>
+          <button id="btnWaSummary" type="button" class="btn-secondary btn-wa">💬 Resumen WA</button>
+          <button id="btnExportListPdf" type="button" class="btn-secondary btn-pdf">📄 PDF Tabla</button>
+        </div>
+
+        <div id="recordsList">
+          <div class="empty">Pulsa «Actualizar» para cargar los registros desde Google Sheets.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Empresas Polar · Control de Empaque, Codificación y Sellado · v1.0
+  </footer>
+
+  <div id="configModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>🔗 Conexión Google Sheets</h2>
+      <p>Pega aquí la URL de implementación de tu Web App de Google Apps Script (termina en <code>/exec</code>). Se guarda en este dispositivo.</p>
+      <div class="field">
+        <label for="scriptUrlInput">URL de Apps Script</label>
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div class="seg-grid-2">
+        <button id="btnCloseConfig" type="button" class="btn-secondary">Cancelar</button>
+        <button id="btnSaveConfig" type="button" class="btn-primary" style="padding:10px;">Guardar URL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="captureArea">
+    <div class="cap-header">
+      <div>
+        <div style="font-size:18px;font-weight:800;">REPORTE DE INSPECCIÓN</div>
+        <div style="font-size:12px;opacity:0.9;">Empaque, Codificación y Sellado</div>
+      </div>
+      <div style="text-align:right;font-size:12px;font-weight:700;">
+        <div id="capId">INS-</div>
+        <div id="capFecha">--</div>
+      </div>
+    </div>
+    <div class="cap-body">
+      <div id="capStatus" class="cap-status">✅ Conforme</div>
+      <div class="cap-grid">
+        <div class="cap-box"><small>Turno</small><span id="capTurno">-</span></div>
+        <div class="cap-box"><small>Analista / Operador</small><span id="capAnalista">-</span></div>
+        <div class="cap-box"><small>Línea / Equipo / Silo</small><span id="capLinea">-</span></div>
+        <div class="cap-box"><small>Tipo de Inspección</small><span id="capTipo">-</span></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#52677D;text-transform:uppercase;margin-bottom:5px;">Observaciones</div>
+      <div id="capObs" class="cap-obs">Sin observaciones registradas.</div>
+    </div>
+    <div class="cap-footer">
+      <span>Empresas Polar · Base de Datos en Google Sheets</span>
+      <span>Versión 1.0</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyIUpQkgUrhdQvnHuS2mlXuGZmVI_FJ4IBH9ZzGIvbC2agThJiilU25fUHAJGTKBDTTqQ/exec';
+    const TZ = 'America/Caracas';
+    const STORE_KEYS = {
+      url: 'insp_empaque_script_url',
+      pending: 'insp_empaque_pending_queue',
+      analyst: 'insp_empaque_last_analyst',
+      cache: 'insp_empaque_cached_records'
+    };
+
+    let allRecords = [];
+    let lastRecord = null;
+
+    const $ = id => document.getElementById(id);
+
+    function getScriptUrl() {
+      return (localStorage.getItem(STORE_KEYS.url) || DEFAULT_SCRIPT_URL || '').trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, ms = 2800) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function getLocalDateParts() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const p = {};
+      fmt.formatToParts(now).forEach(part => { p[part.type] = part.value; });
+      const hour = p.hour === '24' ? '00' : p.hour;
+      return {
+        year: p.year,
+        month: p.month,
+        day: p.day,
+        hour: hour,
+        minute: p.minute,
+        second: p.second,
+        isoSheet: `${p.year}-${p.month}-${p.day} ${hour}:${p.minute}`,
+        display: `${p.day}/${p.month}/${p.year} ${hour}:${p.minute}`,
+        id: `INS-${p.year}${p.month}${p.day}-${hour}${p.minute}${p.second}`
+      };
+    }
+
+    function updateClockAndDefaultShift(initShift = false) {
+      const dt = getLocalDateParts();
+      $('clockDisplay').textContent = dt.display;
+      if (initShift) {
+        const h = parseInt(dt.hour, 10);
+        setTurno(h >= 6 && h < 18 ? '6-18' : '18-6');
+      }
+    }
+
+    function setTurno(val) {
+      $('turnoValue').value = val;
+      document.querySelectorAll('.turno-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.value === val);
+      });
+    }
+
+    function setEstatus(val) {
+      $('estatusValue').value = val;
+      document.querySelectorAll('.estatus-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.value === val);
+      });
+    }
+
+    function getSelectedTipos() {
+      return Array.from(document.querySelectorAll('.tipo-chip.active')).map(b => b.dataset.value);
+    }
+
+    function statusEmoji(estatus) {
+      if (estatus === 'Conforme') return '✅';
+      if (estatus === 'Con Observación') return '⚠️';
+      return '❌';
+    }
+
+    function updateConnectionUI() {
+      const online = navigator.onLine;
+      $('statusDot').classList.toggle('offline', !online);
+      $('statusText').textContent = online ? 'En línea' : 'Sin conexión';
+      const pending = getPendingQueue();
+      $('pendingCount').textContent = pending.length;
+      $('pendingBanner').classList.toggle('show', pending.length > 0);
+    }
+
+    function getPendingQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE_KEYS.pending) || '[]');
+      } catch { return []; }
+    }
+
+    function setPendingQueue(list) {
+      localStorage.setItem(STORE_KEYS.pending, JSON.stringify(list));
+      updateConnectionUI();
+    }
+
+    function buildRecordFromForm(includeNewId = true) {
+      const dt = getLocalDateParts();
+      const tipos = getSelectedTipos();
+      return {
+        id: includeNewId ? dt.id : (lastRecord?.id || dt.id),
+        fechaHora: dt.isoSheet,
+        turno: $('turnoValue').value || '6-18',
+        analista: $('analista').value.trim(),
+        linea: $('linea').value.trim(),
+        tipoInspeccion: tipos.length ? tipos.join(', ') : 'Empaque',
+        estatus: $('estatusValue').value || 'Conforme',
+        observaciones: $('observaciones').value.trim()
+      };
+    }
+
+    async function postRecord(record) {
+      const url = getScriptUrl();
+      if (!url) throw new Error('NO_URL');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(record)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Error en Google Sheets');
+      return json;
+    }
+
+    async function handleSave(e) {
+      e.preventDefault();
+      const record = buildRecordFromForm(true);
+      if (!record.analista || !record.linea) {
+        showToast('Completa analista y línea/equipo.');
+        return;
+      }
+      localStorage.setItem(STORE_KEYS.analyst, record.analista);
+
+      const url = getScriptUrl();
+      if (!url) {
+        const q = getPendingQueue();
+        q.push(record);
+        setPendingQueue(q);
+        lastRecord = record;
+        showLastSaved(record, 'Guardado localmente (configura la URL en ⚙️ para subir a Sheets)');
+        $('configModal').classList.add('open');
+        return;
+      }
+
+      const btn = $('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        if (!navigator.onLine) throw new Error('OFFLINE');
+        await postRecord(record);
+        lastRecord = record;
+        allRecords = [record, ...allRecords.filter(r => r.id !== record.id)];
+        localStorage.setItem(STORE_KEYS.cache, JSON.stringify(allRecords));
+        showLastSaved(record, 'Guardado en Google Sheets');
+        showToast('✅ Registro guardado en Google Sheets');
+        $('observaciones').value = '';
+      } catch (err) {
+        const q = getPendingQueue();
+        q.push(record);
+        setPendingQueue(q);
+        lastRecord = record;
+        showLastSaved(record, 'Guardado en cola local (pendiente por sincronizar)');
+        showToast('⚠️ Sin envío directo. Quedó pendiente para sincronizar.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Guardar en Google Sheets';
+      }
+    }
+
+    function showLastSaved(rec, note) {
+      $('lastSavedCard').classList.remove('hidden');
+      $('lastSavedSummary').innerHTML =
+        `<strong>${escapeHtml(rec.id)}</strong> · ${escapeHtml(rec.fechaHora)}<br>` +
+        `${statusEmoji(rec.estatus)} ${escapeHtml(rec.estatus)} | Turno ${escapeHtml(rec.turno)} | ${escapeHtml(rec.linea)}<br>` +
+        `<em>${escapeHtml(note)}</em>`;
+    }
+
+    async function syncPendingQueue() {
+      const url = getScriptUrl();
+      if (!url) {
+        $('configModal').classList.add('open');
+        showToast('Configura primero la URL de Apps Script');
+        return;
+      }
+      const queue = getPendingQueue();
+      if (!queue.length) return;
+
+      const btn = $('btnSyncPending');
+      btn.disabled = true;
+      btn.textContent = 'Subiendo...';
+
+      const remaining = [];
+      let synced = 0;
+      for (const rec of queue) {
+        try {
+          await postRecord(rec);
+          synced++;
+        } catch {
+          remaining.push(rec);
+        }
+      }
+      setPendingQueue(remaining);
+      btn.disabled = false;
+      btn.textContent = 'Sincronizar';
+      showToast(remaining.length === 0
+        ? `✅ ${synced} registro(s) sincronizado(s)`
+        : `Subidos ${synced}, pendientes ${remaining.length}`);
+      if (synced > 0) fetchRecords();
+    }
+
+    async function fetchRecords() {
+      const url = getScriptUrl();
+      const pending = getPendingQueue().map(r => ({ ...r, _pending: true }));
+      if (!url) {
+        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
+        renderRecords([...pending, ...allRecords]);
+        showToast('Configura la URL en ⚙️ para consultar Sheets');
+        return;
+      }
+      $('recordsList').innerHTML = '<div class="empty">Cargando desde Google Sheets...</div>';
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al leer Sheets');
+        allRecords = Array.isArray(json.records) ? json.records : [];
+        localStorage.setItem(STORE_KEYS.cache, JSON.stringify(allRecords));
+        renderRecords([...pending, ...allRecords]);
+      } catch {
+        allRecords = JSON.parse(localStorage.getItem(STORE_KEYS.cache) || '[]');
+        renderRecords([...pending, ...allRecords]);
+        showToast('Mostrando copia local (no se pudo conectar)');
+      }
+    }
+
+    function getFilteredRecords() {
+      const pending = getPendingQueue().map(r => ({ ...r, _pending: true }));
+      const merged = [...pending, ...allRecords.filter(r => !pending.some(p => p.id === r.id))];
+      const t = $('filterTurno').value;
+      const s = $('filterEstatus').value;
+      return merged.filter(r => (!t || r.turno === t) && (!s || r.estatus === s));
+    }
+
+    function renderRecords(sourceList) {
+      const list = sourceList || getFilteredRecords();
+      const t = $('filterTurno').value;
+      const s = $('filterEstatus').value;
+      const filtered = list.filter(r => (!t || r.turno === t) && (!s || r.estatus === s));
+
+      $('kpiTotal').textContent = filtered.length;
+      $('kpiOk').textContent = filtered.filter(r => r.estatus === 'Conforme').length;
+      $('kpiWarn').textContent = filtered.filter(r => r.estatus === 'Con Observación').length;
+      $('kpiErr').textContent = filtered.filter(r => r.estatus === 'No Conforme').length;
+
+      if (!filtered.length) {
+        $('recordsList').innerHTML = '<div class="empty">No hay registros para mostrar con estos filtros.</div>';
+        return;
+      }
+
+      $('recordsList').innerHTML = filtered.map((r, idx) => {
+        const cls = r.estatus === 'Conforme' ? 'ok' : (r.estatus === 'Con Observación' ? 'warn' : 'err');
+        const pendTag = r._pending ? '<span class="badge badge-pending">Pendiente</span>' : '';
+        return `
+          <article class="record-item estatus-${cls}">
+            <div class="record-head">
+              <div>
+                <div class="record-id">${escapeHtml(r.id)} · ${escapeHtml(r.fechaHora)}</div>
+                <div class="record-line">${escapeHtml(r.linea)}</div>
+              </div>
+              <div><span class="badge badge-${cls}">${statusEmoji(r.estatus)} ${escapeHtml(r.estatus)}</span>${pendTag}</div>
+            </div>
+            <div class="record-meta">
+              <strong>Turno:</strong> ${escapeHtml(r.turno)} &nbsp;|&nbsp;
+              <strong>Analista:</strong> ${escapeHtml(r.analista)}<br>
+              <strong>Área:</strong> ${escapeHtml(r.tipoInspeccion)}
+            </div>
+            ${r.observaciones ? `<div class="record-obs">${escapeHtml(r.observaciones)}</div>` : ''}
+            <div class="actions-row" style="margin-top:9px;">
+              <button type="button" class="btn-secondary btn-wa" onclick="shareRecordIndex(${idx}, 'wa')">💬 WA</button>
+              <button type="button" class="btn-secondary btn-pdf" onclick="shareRecordIndex(${idx}, 'png')">🖼️ PNG</button>
+              <button type="button" class="btn-secondary btn-pdf" onclick="shareRecordIndex(${idx}, 'pdf')">📄 PDF</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      window._visibleRecords = filtered;
+    }
+
+    window.shareRecordIndex = function (idx, mode) {
+      const rec = (window._visibleRecords || [])[idx];
+      if (!rec) return;
+      if (mode === 'wa') shareWhatsApp(rec);
+      if (mode === 'png') exportPng(rec);
+      if (mode === 'pdf') exportPdf(rec);
+    };
+
+    function formatWhatsAppText(rec) {
+      return [
+        `🔵 *REPORTE DE INSPECCIÓN*`,
+        `_Empaque, Codificación y Sellado_`,
+        ``,
+        `🆔 *ID:* ${rec.id}`,
+        `📅 *Fecha/Hora:* ${rec.fechaHora}`,
+        `🕒 *Turno:* ${rec.turno}`,
+        `👤 *Analista:* ${rec.analista || 'N/D'}`,
+        `🏭 *Línea/Equipo:* ${rec.linea || 'N/D'}`,
+        `🔎 *Tipo:* ${rec.tipoInspeccion || 'N/D'}`,
+        `${statusEmoji(rec.estatus)} *Estatus:* ${rec.estatus}`,
+        `📝 *Observaciones:* ${rec.observaciones || 'Sin observaciones.'}`
+      ].join('\n');
+    }
+
+    function shareWhatsApp(rec) {
+      const text = encodeURIComponent(formatWhatsAppText(rec));
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+    }
+
+    function shareWhatsAppSummary() {
+      const list = getFilteredRecords();
+      if (!list.length) return showToast('No hay registros para compartir.');
+      const ok = list.filter(r => r.estatus === 'Conforme').length;
+      const warn = list.filter(r => r.estatus === 'Con Observación').length;
+      const err = list.filter(r => r.estatus === 'No Conforme').length;
+      const turno = $('filterTurno').value || 'Todos';
+      const lines = [
+        `🔵 *RESUMEN DE INSPECCIONES*`,
+        `_Empaque, Codificación y Sellado_`,
+        `🕒 *Turno:* ${turno}`,
+        `📊 *Total:* ${list.length} | ✅ ${ok} | ⚠️ ${warn} | ❌ ${err}`,
+        ``,
+        ...list.slice(0, 12).map(r => `${statusEmoji(r.estatus)} ${r.linea} (${r.turno}) — ${r.analista}`)
+      ];
+      if (list.length > 12) lines.push(`...y ${list.length - 12} más en Google Sheets.`);
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    }
+
+    async function shareOrDownload(blob, filename, title) {
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: title });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function exportPng(rec) {
+      if (typeof html2canvas === 'undefined') {
+        showToast('Se requiere conexión inicial para cargar el generador PNG.');
+        return;
+      }
+      $('capId').textContent = rec.id;
+      $('capFecha').textContent = rec.fechaHora;
+      $('capTurno').textContent = rec.turno;
+      $('capAnalista').textContent = rec.analista || 'N/D';
+      $('capLinea').textContent = rec.linea || 'N/D';
+      $('capTipo').textContent = rec.tipoInspeccion || 'N/D';
+      $('capObs').textContent = rec.observaciones || 'Sin observaciones registradas.';
+
+      const cs = $('capStatus');
+      cs.textContent = `${statusEmoji(rec.estatus)} ${rec.estatus}`;
+      if (rec.estatus === 'Conforme') {
+        cs.style.background = '#E6F6EC'; cs.style.color = '#0F6A36'; cs.style.border = '1px solid #7AD09B';
+      } else if (rec.estatus === 'Con Observación') {
+        cs.style.background = '#FFF5E0'; cs.style.color = '#945B00'; cs.style.border = '1px solid #F5C36B';
+      } else {
+        cs.style.background = '#FDECEC'; cs.style.color = '#A61B1B'; cs.style.border = '1px solid #F29B9B';
+      }
+
+      try {
+        showToast('Generando imagen PNG...');
+        const canvas = await html2canvas($('captureArea'), { scale: 2, backgroundColor: '#FFFFFF' });
+        canvas.toBlob(blob => {
+          if (blob) shareOrDownload(blob, `${rec.id}.png`, `Reporte ${rec.id}`);
+        }, 'image/png');
+      } catch {
+        showToast('No se pudo generar la imagen.');
+      }
+    }
+
+    function exportPdf(rec) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+      doc.setFillColor(0, 45, 114);
+      doc.rect(0, 0, 210, 34, 'F');
+      doc.setFillColor(0, 149, 217);
+      doc.rect(0, 34, 210, 3, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(17);
+      doc.setFont('helvetica', 'bold');
+      doc.text('REPORTE DE INSPECCIÓN', 15, 15);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Empaque, Codificación y Sellado · Empresas Polar', 15, 23);
+      doc.setFontSize(10);
+      doc.text(`ID: ${rec.id}`, 195, 15, { align: 'right' });
+      doc.text(String(rec.fechaHora), 195, 23, { align: 'right' });
+
+      const rgb = rec.estatus === 'Conforme' ? [230, 246, 236] : (rec.estatus === 'Con Observación' ? [255, 245, 224] : [253, 236, 236]);
+      const txtRgb = rec.estatus === 'Conforme' ? [15, 106, 54] : (rec.estatus === 'Con Observación' ? [148, 91, 0] : [166, 27, 27]);
+      doc.setFillColor(...rgb);
+      doc.roundedRect(15, 46, 180, 13, 3, 3, 'F');
+      doc.setTextColor(...txtRgb);
+      doc.setFontSize(13);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`ESTATUS: ${String(rec.estatus).toUpperCase()}`, 105, 54.5, { align: 'center' });
+
+      const rows = [
+        ['Turno', rec.turno],
+        ['Analista / Operador', rec.analista || 'N/D'],
+        ['Línea / Equipo / Silo', rec.linea || 'N/D'],
+        ['Tipo de Inspección', rec.tipoInspeccion || 'N/D']
+      ];
+      let y = 68;
+      rows.forEach(([label, value]) => {
+        doc.setFillColor(244, 247, 251);
+        doc.rect(15, y, 60, 11, 'F');
+        doc.setDrawColor(217, 226, 236);
+        doc.rect(15, y, 180, 11);
+        doc.setTextColor(0, 45, 114);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
+        doc.text(label, 19, y + 7);
+        doc.setTextColor(16, 42, 67);
+        doc.setFont('helvetica', 'normal');
+        doc.text(String(value), 80, y + 7);
+        y += 11;
+      });
+
+      y += 10;
+      doc.setTextColor(0, 45, 114);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('OBSERVACIONES', 15, y);
+      y += 4;
+      const obsText = doc.splitTextToSize(rec.observaciones || 'Sin observaciones registradas.', 172);
+      const boxH = Math.max(28, obsText.length * 6 + 10);
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(15, y, 180, boxH, 2, 2, 'FD');
+      doc.setTextColor(16, 42, 67);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.text(obsText, 19, y + 8);
+
+      doc.setFontSize(9);
+      doc.setTextColor(100, 116, 139);
+      doc.text('Generado desde PWA de Inspección · v1.0', 15, 285);
+      doc.text(`Impreso: ${getLocalDateParts().display}`, 195, 285, { align: 'right' });
+
+      const blob = doc.output('blob');
+      shareOrDownload(blob, `${rec.id}.pdf`, `Reporte ${rec.id}`);
+    }
+
+    function exportTablePdf() {
+      const list = getFilteredRecords();
+      if (!list.length) return showToast('No hay registros para exportar.');
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+      doc.setFillColor(0, 45, 114);
+      doc.rect(0, 0, 297, 22, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('HISTORIAL DE INSPECCIÓN — EMPAQUE, CODIFICACIÓN Y SELLADO', 12, 14);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Registros: ${list.length} | Generado: ${getLocalDateParts().display}`, 285, 14, { align: 'right' });
+
+      let y = 30;
+      const drawHeader = () => {
+        doc.setFillColor(0, 87, 184);
+        doc.rect(12, y, 273, 8, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(8.5);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Fecha/Hora', 14, y + 5.5);
+        doc.text('Turno', 48, y + 5.5);
+        doc.text('Analista', 64, y + 5.5);
+        doc.text('Línea/Equipo', 108, y + 5.5);
+        doc.text('Tipo', 152, y + 5.5);
+        doc.text('Estatus', 194, y + 5.5);
+        doc.text('Observaciones', 224, y + 5.5);
+        y += 8;
+      };
+      drawHeader();
+
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(16, 42, 67);
+      doc.setFontSize(8);
+
+      list.forEach((r, i) => {
+        const obsLines = doc.splitTextToSize(String(r.observaciones || '-'), 59);
+        const h = Math.max(7, obsLines.length * 4.2 + 2.5);
+        if (y + h > 195) {
+          doc.addPage();
+          y = 14;
+          drawHeader();
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(16, 42, 67);
+          doc.setFontSize(8);
+        }
+        if (i % 2 === 1) {
+          doc.setFillColor(244, 247, 251);
+          doc.rect(12, y, 273, h, 'F');
+        }
+        doc.setDrawColor(225, 232, 240);
+        doc.rect(12, y, 273, h);
+        doc.text(String(r.fechaHora || '').slice(0, 16), 14, y + 5);
+        doc.text(String(r.turno || ''), 48, y + 5);
+        doc.text(String(r.analista || '').slice(0, 22), 64, y + 5);
+        doc.text(String(r.linea || '').slice(0, 22), 108, y + 5);
+        doc.text(String(r.tipoInspeccion || '').slice(0, 22), 152, y + 5);
+        doc.text(String(r.estatus || ''), 194, y + 5);
+        doc.text(obsLines, 224, y + 5);
+        y += h;
+      });
+
+      const blob = doc.output('blob');
+      shareOrDownload(blob, `Inspecciones_${getLocalDateParts().year}${getLocalDateParts().month}${getLocalDateParts().day}.pdf`, 'Historial de Inspecciones');
+    }
+
+    document.querySelectorAll('.turno-btn').forEach(btn =>
+      btn.addEventListener('click', () => setTurno(btn.dataset.value))
+    );
+    document.querySelectorAll('.estatus-btn').forEach(btn =>
+      btn.addEventListener('click', () => setEstatus(btn.dataset.value))
+    );
+    document.querySelectorAll('.tipo-chip').forEach(btn =>
+      btn.addEventListener('click', () => btn.classList.toggle('active'))
+    );
+
+    $('inspectionForm').addEventListener('submit', handleSave);
+    $('btnWaCurrent').addEventListener('click', () => shareWhatsApp(buildRecordFromForm(false)));
+    $('btnPngCurrent').addEventListener('click', () => exportPng(buildRecordFromForm(false)));
+    $('btnPdfCurrent').addEventListener('click', () => exportPdf(buildRecordFromForm(false)));
+
+    $('tabForm').addEventListener('click', () => {
+      $('tabForm').classList.add('active');
+      $('tabList').classList.remove('active');
+      $('viewForm').classList.remove('hidden');
+      $('viewList').classList.add('hidden');
+    });
+    $('tabList').addEventListener('click', () => {
+      $('tabList').classList.add('active');
+      $('tabForm').classList.remove('active');
+      $('viewList').classList.remove('hidden');
+      $('viewForm').classList.add('hidden');
+      fetchRecords();
+    });
+
+    $('btnRefreshList').addEventListener('click', fetchRecords);
+    $('btnWaSummary').addEventListener('click', shareWhatsAppSummary);
+    $('btnExportListPdf').addEventListener('click', exportTablePdf);
+    $('filterTurno').addEventListener('change', () => renderRecords());
+    $('filterEstatus').addEventListener('change', () => renderRecords());
+    $('btnSyncPending').addEventListener('click', syncPendingQueue);
+
+    $('btnConfig').addEventListener('click', () => {
+      $('scriptUrlInput').value = getScriptUrl();
+      $('configModal').classList.add('open');
+    });
+    $('btnCloseConfig').addEventListener('click', () => $('configModal').classList.remove('open'));
+    $('btnSaveConfig').addEventListener('click', () => {
+      const val = $('scriptUrlInput').value.trim();
+      localStorage.setItem(STORE_KEYS.url, val);
+      $('configModal').classList.remove('open');
+      showToast(val ? 'URL guardada correctamente' : 'URL eliminada');
+    });
+
+    window.addEventListener('online', () => { updateConnectionUI(); syncPendingQueue(); });
+    window.addEventListener('offline', updateConnectionUI);
+
+    const savedAnalyst = localStorage.getItem(STORE_KEYS.analyst);
+    if (savedAnalyst) $('analista').value = savedAnalyst;
+    updateClockAndDefaultShift(true);
+    setInterval(() => updateClockAndDefaultShift(false), 15000);
+    updateConnectionUI();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
