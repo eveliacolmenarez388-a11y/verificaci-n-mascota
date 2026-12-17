@@ -1,2474 +1,583 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#002D72">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Inspección Polar">
-  <title>Seguimiento de Punto de Codificación e Inspección de Sellado</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./procria-app-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./procria-app-512.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="./procria-app-192.png">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f1022" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <title>Seguimiento de Punto de Codificación</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
-    :root {
-      --polar-navy: #002D72;
-      --polar-blue: #0057B8;
-      --polar-sky: #0095D9;
-      --bg: #F2F6FB;
-      --surface: #FFFFFF;
-      --surface-soft: #F7FAFE;
-      --text: #102A43;
-      --muted: #52677D;
-      --hint: #7B8FA3;
-      --border: #D5E0EC;
-      --border-strong: #B6CAE0;
-      --green-1: #16A34A;
-      --green-2: #12803B;
-      --ok-bg: #E6F6EC;
-      --ok-text: #0F6A36;
-      --ok-border: #6BC78F;
-      --warn-bg: #FFF6E0;
-      --warn-text: #945B00;
-      --warn-border: #F2C05E;
-      --err-bg: #FDECEC;
-      --err-text: #A61B1B;
-      --err-border: #F09595;
-      --radius: 16px;
-      --shadow: 0 4px 16px rgba(0, 45, 114, 0.08);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 98px;
-    }
-
-    /* BARRA SUPERIOR COMPACTA */
-    .app-header {
-      background: linear-gradient(135deg, var(--polar-navy) 0%, var(--polar-blue) 70%, var(--polar-sky) 100%);
-      color: #FFFFFF;
-      padding: 10px 12px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 4px 14px rgba(0, 45, 114, 0.24);
-      border-bottom: 2px solid #0095D9;
-    }
-
-    .header-row {
-      max-width: 680px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .progress-label {
-      font-size: 11.5px;
-      font-weight: 800;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .progress-track {
-      flex: 1;
-      max-width: 140px;
-      min-width: 24px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.24);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: #4ADE80;
-      transition: width 0.25s ease;
-    }
-
-    .header-pills {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .ver-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3.5px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #FFFFFF;
-      white-space: nowrap;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      background: rgba(22, 163, 74, 0.26);
-      border: 1px solid rgba(134, 239, 172, 0.85);
-      padding: 3.5px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      color: #FFFFFF;
-    }
-    .status-pill.offline {
-      background: rgba(217, 119, 6, 0.34);
-      border-color: #FCD34D;
-    }
-
-    .dot {
-      width: 6.5px;
-      height: 6.5px;
-      border-radius: 50%;
-      background: #4ADE80;
-    }
-    .dot.offline { background: #FCD34D; }
-
-    .btn-install-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3.5px 7px;
-      border-radius: 999px;
-      background: #FFFFFF;
-      border: 1px solid #FFFFFF;
-      color: var(--polar-navy);
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    }
-    .btn-install-pill:active { transform: scale(0.95); }
-
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #FFFFFF;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    /* CONTENEDOR */
-    .container {
-      max-width: 680px;
-      margin: 12px auto 0;
-      padding: 0 12px;
-    }
-
-    /* TARJETA PORTADA BLANCA CON LOGO REAL, TÍTULO Y VERSIÓN */
-    .hero-card {
-      background: #FFFFFF;
-      border-radius: 18px;
-      padding: 18px 14px 15px;
-      text-align: center;
-      box-shadow: 0 6px 20px rgba(0, 45, 114, 0.10);
-      border: 1.5px solid var(--border);
-      border-bottom: 4px solid var(--polar-blue);
-      margin-bottom: 13px;
-    }
-
-    .hero-logo-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-      min-height: 54px;
-    }
-
-    .hero-logo {
-      max-width: 245px;
-      width: 70%;
-      height: auto;
-      display: block;
-    }
-
-    .hero-logo-text-fallback {
-      display: none;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--polar-navy);
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      padding: 6px 14px;
-      border-bottom: 2.5px solid var(--polar-blue);
-    }
-
-    .hero-title {
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.28;
-      font-weight: 800;
-      color: var(--polar-navy);
-      letter-spacing: 0.2px;
-      text-transform: uppercase;
-    }
-
-    .hero-subtitle {
-      margin: 6px 0 0;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    /* BANNER COLA OFFLINE */
-    .banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1.5px solid var(--warn-border);
-      border-radius: 13px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(148, 91, 0, 0.08);
-    }
-    .banner.show { display: flex; }
-
-    .banner button {
-      background: #D97706;
-      color: #FFFFFF;
-      border: none;
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* TARJETAS */
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 15px;
-      box-shadow: var(--shadow);
-      border: 1.5px solid var(--border);
-      margin-bottom: 13px;
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--polar-navy);
-      margin: 0;
-    }
-
-    .head-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-add-sku {
-      background: #E8F1FC;
-      color: var(--polar-blue);
-      border: 1.5px solid var(--polar-blue);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-add-sku:active { transform: scale(0.97); }
-
-    .station-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-      border: 1px solid var(--border-strong);
-      background: #F1F5F9;
-      color: var(--muted);
-    }
-    .station-badge.active {
-      background: #E8F1FC;
-      color: var(--polar-navy);
-      border-color: var(--polar-sky);
-    }
-    .station-badge.done {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border-color: var(--ok-border);
-    }
-
-    /* BLOQUE SKU */
-    .sku-block {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .sku-block:last-child { margin-bottom: 0; }
-
-    .sku-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px dashed var(--border-strong);
-    }
-
-    .sku-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--polar-blue);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .btn-remove-sku {
-      background: var(--err-bg);
-      color: var(--err-text);
-      border: 1px solid var(--err-border);
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
-    .field { margin-bottom: 10px; }
-    .field:last-child { margin-bottom: 0; }
-
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--polar-navy);
-      margin-bottom: 4px;
-    }
-
-    .req { color: #DC2626; }
-
-    input[type="text"],
-    input[type="url"],
-    input[type="date"],
-    textarea,
-    select {
-      width: 100%;
-      padding: 10px 11px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      font-size: 14px;
-      color: var(--text);
-      background: #FFFFFF;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      font-family: inherit;
-    }
-
-    input::placeholder, textarea::placeholder { color: var(--hint); }
-
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--polar-blue);
-      box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.12);
-    }
-
-    input[readonly] {
-      background: #EAF2FB;
-      color: var(--polar-navy);
-      font-weight: 800;
-      border-color: #C2D7F0;
-    }
-
-    textarea { resize: vertical; min-height: 58px; }
-
-    /* VALIDADOR MULTI-SELECCIÓN DE SILOS */
-    .silo-box {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      padding: 9px;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .silo-box.valid {
-      border-color: var(--ok-border);
-      background: #F4FBF6;
-    }
-    .silo-box.invalid {
-      border-color: var(--err-border);
-      background: var(--err-bg);
-    }
-
-    .silo-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 7px;
-      flex-wrap: wrap;
-    }
-
-    .silo-label-row label { margin-bottom: 0; }
-
-    .silo-status {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #EDF2F7;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .silo-status.valid {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border: 1px solid var(--ok-border);
-    }
-    .silo-status.error {
-      background: var(--err-bg);
-      color: var(--err-text);
-      border: 1px solid var(--err-border);
-    }
-
-    .silo-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
-
-    .silo-chip {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 2px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border-strong);
-      background: #F8FAFC;
-      color: var(--polar-navy);
-      cursor: pointer;
-      transition: 0.15s ease;
-      line-height: 1.1;
-    }
-    .silo-chip .silo-sub {
-      font-size: 9px;
-      font-weight: 700;
-      text-transform: uppercase;
-      opacity: 0.72;
-    }
-    .silo-chip .silo-num {
-      font-size: 14.5px;
-      font-weight: 800;
-      margin-top: 1px;
-    }
-    .silo-chip.active {
-      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
-      border-color: var(--polar-navy);
-      color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(0, 87, 184, 0.28);
-    }
-    .silo-chip.active .silo-sub { opacity: 0.9; }
-    .silo-chip:active { transform: scale(0.95); }
-
-    /* BOTONES DE FOTO */
-    .photo-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-      margin-bottom: 10px;
-    }
-
-    .btn-photo-main {
-      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
-      color: #FFFFFF;
-      border: none;
-      border-radius: 11px;
-      padding: 10px 8px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      box-shadow: 0 3px 10px rgba(0, 87, 184, 0.25);
-    }
-    .btn-photo-main.full {
-      background: linear-gradient(135deg, #15803D, #16A34A);
-      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
-    }
-
-    .btn-photo-extra {
-      background: #FFFFFF;
-      color: var(--polar-navy);
-      border: 1.5px solid var(--border-strong);
-      border-radius: 11px;
-      padding: 10px 8px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .thumb-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-
-    .thumb-card {
-      position: relative;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1.5px solid var(--border-strong);
-      background: #0B192C;
-      aspect-ratio: 4 / 3;
-    }
-
-    .thumb-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      cursor: pointer;
-    }
-
-    .thumb-tag {
-      position: absolute;
-      left: 4px;
-      bottom: 4px;
-      background: rgba(0, 45, 114, 0.85);
-      color: #FFFFFF;
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 5px;
-    }
-
-    .thumb-del {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(166, 27, 27, 0.92);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
-      line-height: 1;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    /* CHIPS TIPO Y ESTATUS */
-    .choice-btn {
-      padding: 8px 4px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: #FFFFFF;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 11.5px;
-      cursor: pointer;
-      text-align: center;
-      transition: 0.15s ease;
-    }
-
-    .tipo-chip.active {
-      background: #E8F1FC;
-      color: var(--polar-navy);
-      border-color: var(--polar-blue);
-    }
-
-    .estatus-btn[data-value="Conforme"].active {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border-color: var(--ok-border);
-    }
-    .estatus-btn[data-value="Con Observación"].active {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-color: var(--warn-border);
-    }
-    .estatus-btn[data-value="No Conforme"].active {
-      background: var(--err-bg);
-      color: var(--err-text);
-      border-color: var(--err-border);
-    }
-
-    .mini-details summary {
-      cursor: pointer;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--polar-blue);
-      list-style: none;
-      padding: 5px 0 2px;
-      user-select: none;
-    }
-    .mini-details summary::-webkit-details-marker { display: none; }
-    .mini-details-body { padding-top: 8px; }
-
-    /* BARRA INFERIOR FIJA */
-    .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1.5px solid var(--border);
-      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
-      z-index: 35;
-      box-shadow: 0 -4px 16px rgba(0, 45, 114, 0.08);
-    }
-
-    .bottom-inner {
-      max-width: 680px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 9px;
-    }
-
-    .btn-wa-bar {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 8px;
-      background: linear-gradient(135deg, var(--green-1), var(--green-2));
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      line-height: 1.15;
-      text-align: center;
-    }
-
-    .btn-pdf-bar {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 8px;
-      background: linear-gradient(135deg, var(--polar-navy), var(--polar-blue));
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 87, 184, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      line-height: 1.15;
-      text-align: center;
-    }
-
-    .btn-wa-bar:disabled, .btn-pdf-bar:disabled { opacity: 0.65; cursor: wait; }
-
-    .btn-secondary {
-      border: 1.5px solid var(--border);
-      background: #FFFFFF;
-      color: var(--polar-navy);
-      border-radius: 10px;
-      padding: 9px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      text-decoration: none;
-    }
-
-    .btn-secondary.wa {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border-color: var(--ok-border);
-    }
-
-    .btn-secondary.blue {
-      background: #EAF2FB;
-      color: var(--polar-navy);
-      border-color: #B6D0EE;
-    }
-
-    .record-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-    }
-    .drive-link {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--polar-blue);
-      background: #EAF2FB;
-      border: 1px solid #BDD4F0;
-      padding: 5px 9px;
-      border-radius: 8px;
-      text-decoration: none;
-    }
-
-    .hidden { display: none !important; }
-
-    /* MODALES */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(16, 42, 67, 0.62);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: #FFFFFF;
-      width: 100%;
-      max-width: 480px;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
-    }
-    .modal h2 { margin: 0 0 6px; font-size: 16.5px; color: var(--polar-navy); }
-    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
-
-    .modal-summary-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 11px;
-      margin-bottom: 12px;
-      font-size: 12.5px;
-      color: var(--text);
-      line-height: 1.48;
-    }
-
-    .install-icon-preview {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 12px;
-    }
-    .install-icon-preview img {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 45, 114, 0.2);
-      flex-shrink: 0;
-    }
-    .install-steps {
-      margin: 0 0 12px;
-      padding-left: 18px;
-      font-size: 12.5px;
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .modal-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .btn-modal-wa {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 10px;
-      background: linear-gradient(135deg, var(--green-1), var(--green-2));
-      color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
-    }
-    .btn-modal-wa:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .modal-note {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-      margin-top: 8px;
-      line-height: 1.35;
-    }
-
-    .img-preview-box {
-      max-width: 94vw;
-      max-height: 86vh;
-      background: #0F172A;
-      border-radius: 12px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .img-preview-box img {
-      max-width: 100%;
-      max-height: 74vh;
-      border-radius: 8px;
-    }
-
-    /* TOAST (OCULTO POR COMPLETO CUANDO NO HAY AVISO) */
-    .toast {
-      position: fixed;
-      bottom: 88px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--polar-navy);
-      color: #FFFFFF;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 8px 22px rgba(0, 45, 114, 0.36);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.2s ease, transform 0.25s ease, visibility 0.2s ease;
-      z-index: 75;
-      max-width: 92vw;
-      text-align: center;
-      pointer-events: none;
-    }
-    .toast.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    footer.app-footer {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 8px;
-      padding: 0 12px;
-      line-height: 1.5;
-    }
-    footer.app-footer strong {
-      color: var(--polar-navy);
-      font-weight: 700;
-    }
+    :root{--bg:#260711;--card:#4f1022;--card2:#69162e;--txt:#fdf8f9;--mut:#f0c4d0;--pri:#ad1a42;--gold:#f5c84c;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wa:#15803d}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:radial-gradient(circle at top,#420c1c 0%,var(--bg) 75%);color:var(--txt);padding-bottom:96px}
+    header{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#420c1c,#24060f);padding:10px 14px;border-bottom:2px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+    .prog-wrap{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+    .prog-txt{font-size:.8rem;font-weight:700;color:#fdf8f9;white-space:nowrap}
+    .prog-bar{flex:1;max-width:95px;height:8px;background:#260711;border-radius:999px;overflow:hidden;border:1px solid #851d3a}
+    .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,var(--gold));transition:width .25s}
+    .ver-btn{background:rgba(245,200,76,.16);color:var(--gold);border:1px solid rgba(245,200,76,.5);font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+    .badge{font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+    .on{background:rgba(22,163,74,.22);color:#4ade80;border:1px solid var(--ok)}
+    .off{background:rgba(220,38,38,.22);color:#f87171;border:1px solid var(--err)}
+    .wrap{max-width:720px;margin:0 auto;padding:14px}
+    .brand-card{background:#ffffff;color:#0f294a;border-radius:14px;padding:14px 16px 12px;margin-bottom:14px;text-align:center;border-bottom:4px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .brand-logo{max-width:250px;width:72%;max-height:84px;object-fit:contain;display:block;margin:0 auto 6px}
+    .brand-title{margin:2px 0 4px;font-size:.98rem;font-weight:800;color:#003876;line-height:1.25;letter-spacing:.2px}
+    .brand-sub{margin:0;font-size:.82rem;font-weight:700;color:#475569}
+    .sync{background:#78350f;border:1px solid #f59e0b;color:#fef3c7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;font-size:.85rem}
+    .sync button{background:#f59e0b;color:#000;border:none;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer}
+    .pdf-bar{background:#14532d;border:1px solid #4ade80;color:#dcfce7;padding:10px 14px;border-radius:10px;margin-bottom:14px;display:none;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem}
+    .pdf-bar button{background:#22c55e;color:#052e16;border:none;padding:7px 11px;border-radius:7px;font-weight:800;cursor:pointer;white-space:nowrap}
+    .card{background:linear-gradient(180deg,#541124 0%,#3d0b19 100%);border-radius:14px;padding:15px;margin-bottom:14px;border:1px solid #851d3a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .card-extra{border-left:4px solid var(--gold)}
+    .title{font-size:.96rem;font-weight:700;margin:0;color:var(--gold);letter-spacing:.2px}
+    .l-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(245,200,76,.22)}
+    .l-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .btn-add-sku{background:rgba(245,200,76,.18);color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:4px 9px;font-size:.75rem;font-weight:800;cursor:pointer;white-space:nowrap}
+    .btn-del-sku{background:rgba(220,38,38,.25);color:#fca5a5;border:1px solid var(--err);border-radius:8px;padding:4px 8px;font-size:.75rem;font-weight:700;cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .full{grid-column:1/-1;margin-top:10px}
+    label{display:block;font-size:.78rem;color:var(--mut);margin-bottom:4px;font-weight:600}
+    input,select{width:100%;background:#290812;border:1px solid #8a1f3d;color:var(--txt);padding:10px;border-radius:9px;font-size:.9rem;transition:border-color .2s}
+    input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
+    .pill{font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+    .st-idle{background:rgba(240,196,208,.12);color:#f0c4d0;border:1px solid #8a1f3d}
+    .st-0{background:rgba(220,38,38,.24);color:#fca5a5;border:1px solid var(--err)}
+    .st-2{background:rgba(22,163,74,.24);color:#86efac;border:1px solid var(--ok)}
+    .btns{display:flex;gap:8px;margin:12px 0 10px}
+    .btn-c{flex:1;background:linear-gradient(135deg,#b81d47,#851232);color:#fff;padding:11px 8px;border-radius:9px;font-weight:700;font-size:.85rem;text-align:center;cursor:pointer;margin:0;user-select:none;border:1px solid rgba(245,200,76,.38);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+    .btn-e{background:var(--card2);border:1px solid #912242}
+    .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .th{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;border:1px solid #8a1f3d;background:#260711}
+    .th-head{background:#3b0a18;color:#fce08b;font-size:.66rem;font-weight:700;text-align:center;padding:3px 2px;border-bottom:1px solid #801b37}
+    .th-img{position:relative;aspect-ratio:4/3;width:100%}
+    .th-img img{width:100%;height:100%;object-fit:cover;display:block}
+    .del{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;line-height:1}
+    .th-obs{width:100%;border:none;border-top:1px solid #801b37;border-radius:0;background:#330915;color:#fdf8f9;font-size:.73rem;padding:6px 4px;text-align:center}
+    .th-obs:focus{outline:1px solid var(--gold);text-align:left;background:#21050d}
+    .dev-credit{text-align:center;padding:10px 8px 6px;color:var(--mut);font-size:.78rem;line-height:1.45;opacity:.92}
+    .dev-credit strong{color:var(--gold);font-weight:700}
+    .foot{position:fixed;bottom:0;left:0;right:0;background:#24060f;border-top:1px solid #801b37;padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:30}
+    .foot button{flex:1;max-width:340px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+    .b-pdf{background:linear-gradient(135deg,#b81d47,#851232);border:1px solid rgba(245,200,76,.4)}
+    .b-wa{background:linear-gradient(135deg,#16a34a,#15803d)}
+    #load{position:fixed;inset:0;background:rgba(36,6,15,.9);display:none;justify-content:center;align-items:center;z-index:50}
+    .modal{position:fixed;inset:0;background:rgba(20,4,9,.86);display:none;justify-content:center;align-items:center;padding:16px;z-index:60}
+    .modal-box{background:#3d0b19;border:1px solid var(--gold);border-radius:14px;max-width:440px;width:100%;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+    .modal-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(245,200,76,.25);padding-bottom:8px;margin-bottom:10px}
+    .modal-list{list-style:none;padding:0;margin:0 0 14px;max-height:240px;overflow-y:auto;font-size:.82rem}
+    .modal-list li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#fdf8f9}
+    .modal-list b{color:var(--gold)}
+    .modal-actions{display:flex;gap:8px}
+    .modal-actions button{flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.84rem}
   </style>
 </head>
 <body>
-
-  <header class="app-header">
-    <div class="header-row">
-      <div class="progress-wrap">
-        <span id="progressLabel" class="progress-label">📷 0/6</span>
-        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-      </div>
-
-      <div class="header-pills">
-        <button id="btnInstallApp" class="btn-install-pill" type="button" title="Instalar en pantalla de inicio">📲 Instalar</button>
-        <span class="ver-pill">v3.4</span>
-        <span id="statusPill" class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">En línea</span></span>
-        <button id="btnConfig" class="icon-btn" type="button" title="Configurar URL">⚙️</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- PORTADA CON LOGO REAL EMPRESAS POLAR, TÍTULO Y VERSIÓN -->
-    <section class="hero-card">
-      <div class="hero-logo-wrap">
-        <img
-          id="heroLogoImg"
-          class="hero-logo"
-          src="./logo-polar-empaque.png"
-          alt="Empresas Polar"
-        >
-        <span id="heroLogoFallback" class="hero-logo-text-fallback">Empresas Polar</span>
-      </div>
-      <h1 class="hero-title">SEGUIMIENTO DE PUNTO DE<br>CODIFICACIÓN E INSPECCIÓN DE SELLADO</h1>
-      <p class="hero-subtitle">Planta Chivacoa 0713 • Versión 3.4</p>
-    </section>
-
-    <div id="pendingBanner" class="banner">
-      <span>⚠️ <span id="pendingCount">0</span> reporte(s) en cola sin subir</span>
-      <button id="btnSyncPending" type="button">Sincronizar</button>
-    </div>
-
-    <!-- 1. DATOS GENERALES -->
-    <div class="card">
-      <div class="card-head">
-        <h2 class="card-title">1. Datos Generales del Turno</h2>
-        <span id="clockBadge" class="station-badge active">--:--</span>
-      </div>
-
-      <div class="grid-2 field">
-        <div>
-          <label for="fechaInput">Fecha <span class="req">*</span></label>
-          <input type="date" id="fechaInput" required>
-        </div>
-        <div>
-          <label for="vencimientoInput">Vencimiento (3 meses) <span class="req">*</span></label>
-          <input type="date" id="vencimientoInput" required>
-        </div>
-      </div>
-
-      <div class="grid-2 field">
-        <div>
-          <label for="turnoSelect">Turno <span class="req">*</span></label>
-          <select id="turnoSelect" required>
-            <option value="6-18">6-18 (Diurno)</option>
-            <option value="18-6">18-6 (Nocturno)</option>
-          </select>
-        </div>
-        <div>
-          <label for="analista">Nombre del Analista <span class="req">*</span></label>
-          <input type="text" id="analista" placeholder="Nombre y apellido" required autocomplete="name">
-        </div>
-      </div>
-    </div>
-
-    <!-- ENSACADORA 1 -->
-    <div class="card" id="cardEnsacadora1">
-      <div class="card-head">
-        <h2 class="card-title">Ensacadora 1</h2>
-        <div class="head-actions">
-          <button type="button" class="btn-add-sku" onclick="addSku(1)">+ SKU</button>
-          <span id="badgeEns1" class="station-badge">Inactiva • 0/3</span>
-        </div>
-      </div>
-      <div id="skusEns1"></div>
-    </div>
-
-    <!-- ENSACADORA 2 -->
-    <div class="card" id="cardEnsacadora2">
-      <div class="card-head">
-        <h2 class="card-title">Ensacadora 2</h2>
-        <div class="head-actions">
-          <button type="button" class="btn-add-sku" onclick="addSku(2)">+ SKU</button>
-          <span id="badgeEns2" class="station-badge">Inactiva • 0/3</span>
-        </div>
-      </div>
-      <div id="skusEns2"></div>
-    </div>
-
-    <!-- ÚLTIMO REPORTE -->
-    <div id="lastSavedCard" class="card hidden">
-      <div style="font-size:13px;font-weight:800;color:var(--ok-text);margin-bottom:5px;" id="lastSavedTitle">
-        ✅ Último reporte procesado
-      </div>
-      <div id="lastSavedSummary" style="font-size:12.5px;color:var(--muted);line-height:1.5;"></div>
-      <div class="grid-2" style="margin-top:9px;">
-        <button id="btnResendPdfWa" type="button" class="btn-secondary wa">📤 PDF a WhatsApp</button>
-        <button id="btnResendTextWa" type="button" class="btn-secondary blue">💬 Texto + Link WA</button>
-      </div>
-    </div>
-
-    <footer class="app-footer">
-      Empresas Polar · Planta Chivacoa 0713 · Ensacadoras 1 y 2 · v3.4<br>
-      <strong>Herramienta desarrollada por Rafael Torres y Kildare Fernández</strong>
-    </footer>
-  </main>
-
-  <!-- INPUT DE CÁMARA OCULTO -->
-  <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
-
-  <!-- BARRA INFERIOR FIJA -->
-  <div id="bottomBar" class="bottom-bar">
-    <div class="bottom-inner">
-      <button id="btnWaImages" type="button" class="btn-wa-bar">💬 Imágenes<br>WhatsApp</button>
-      <button id="btnPdfCloud" type="button" class="btn-pdf-bar">📄 PDF + Nube<br>+ WhatsApp</button>
-    </div>
+<header>
+  <div class="prog-wrap">
+    <span id="totFotos" class="prog-txt">📷 0/9</span>
+    <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
+  </div>
+  <button id="verBadge" class="ver-btn" onclick="openVer()">v2.6</button>
+  <span id="net" class="badge on">● En línea</span>
+</header>
+<div class="wrap">
+  <div class="brand-card">
+    <img id="polarLogo" class="brand-logo" src="./logo.png" alt="Empresas Polar" onerror="this.style.display='none';document.getElementById('polarSvg').style.display='block';" />
+    <svg id="polarSvg" style="display:none;width:250px;max-width:75%;height:auto;margin:0 auto 4px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 118">
+      <path d="M58 56 C24 72, 22 98, 92 98 C168 98, 355 58, 385 32 C402 17, 382 8, 332 14 C282 20, 215 36, 175 43 C228 33, 295 22, 342 19 C366 18, 374 24, 360 35 C328 58, 165 88, 96 88 C52 88, 46 72, 66 59 Z" fill="#003876"/>
+      <text x="210" y="64" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#003876" letter-spacing="1.2">EMPRESAS POLAR</text>
+    </svg>
+    <p class="brand-title">SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO</p>
+    <p class="brand-sub">Planta Chivacoa 0713 • <span id="verSub">Versión 2.6</span></p>
   </div>
 
-  <!-- MODAL PARA ENVIAR PDF + LINK POR WHATSAPP -->
-  <div id="sharePdfModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal">
-      <h2 id="shareModalTitle">✅ Listo para enviar por WhatsApp</h2>
-      <div id="shareModalSummary" class="modal-summary-box"></div>
-
-      <div class="modal-stack">
-        <button id="btnModalSharePdf" type="button" class="btn-modal-wa">📤 Enviar PDF a WhatsApp</button>
-        <button id="btnModalShareText" type="button" class="btn-secondary blue">💬 Enviar resumen + link Drive por WhatsApp</button>
-        <div class="grid-2">
-          <button id="btnModalDownloadPdf" type="button" class="btn-secondary">⬇️ Descargar PDF</button>
-          <button id="btnModalCopyText" type="button" class="btn-secondary">📋 Copiar resumen</button>
-        </div>
-        <button id="btnModalClose" type="button" class="btn-secondary" style="border-color:var(--border-strong);">Cerrar</button>
-      </div>
-
-      <div class="modal-note">
-        En algunos teléfonos WhatsApp envía el archivo PDF sin el texto; si pasa eso, toca después <strong>Enviar resumen + link Drive por WhatsApp</strong>.
-      </div>
-    </div>
+  <div id="syncBar" class="sync"><span id="syncTxt">0 reportes en cola</span><button onclick="syncCola(true)">Sincronizar</button></div>
+  <div id="pdfShareBar" class="pdf-bar">
+    <span>✅ PDF guardado en Descargas</span>
+    <button onclick="shareLastPDF()">📲 Enviar PDF</button>
   </div>
 
-  <!-- MODAL INSTALACIÓN MANUAL -->
-  <div id="installModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal">
-      <h2>📲 Instalar como app</h2>
-      <div class="install-icon-preview">
-        <img src="./procria-app-192.png" alt="Ícono Procría" onerror="this.style.display='none'">
-        <div>
-          <strong style="font-size:13.5px;color:var(--polar-navy);display:block;">Inspección Polar</strong>
-          <span style="font-size:11.5px;color:var(--muted);">Planta Chivacoa 0713 • v3.4</span>
-        </div>
+  <div class="card">
+    <p class="title" style="margin-bottom:12px;">1. Datos Generales del Turno</p>
+    <div class="grid">
+      <div><label>Fecha *</label><input type="date" id="fecha" /></div>
+      <div><label>Vencimiento (13 meses) *</label><input type="date" id="fechaVenc" /></div>
+      <div><label>Turno *</label>
+        <select id="turno">
+          <option value="">Seleccionar...</option>
+          <option value="6-18">6-18</option>
+          <option value="18-6">18-6</option>
+        </select>
       </div>
-      <p style="margin-bottom:6px;"><strong>En Android (Google Chrome):</strong></p>
-      <ol class="install-steps">
-        <li>Toca los <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
-        <li>Selecciona <strong>Instalar app</strong> o <strong>Agregar a la pantalla principal</strong>.</li>
-        <li>Confirma tocando <strong>Instalar</strong>.</li>
-      </ol>
-      <p style="margin-bottom:6px;"><strong>En iPhone (Safari):</strong></p>
-      <ol class="install-steps">
-        <li>Toca el ícono de <strong>Compartir</strong> en la barra inferior.</li>
-        <li>Elige <strong>Agregar a inicio</strong> y confirma.</li>
-      </ol>
-      <button type="button" class="btn-secondary blue" style="width:100%;" onclick="document.getElementById('installModal').classList.remove('open')">Entendido</button>
+      <div><label>Nombre del Analista *</label><input type="text" id="analista" placeholder="Ej. Carlos Mendoza" /></div>
     </div>
   </div>
+  <div id="maquinas"></div>
 
-  <!-- MODAL CONFIGURACIÓN -->
-  <div id="configModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal">
-      <h2>🔗 Conexión Google Sheets</h2>
-      <p>Pega aquí la URL de implementación de tu Web App de Google Apps Script (termina en <code>/exec</code>).</p>
-      <div class="field">
-        <label for="scriptUrlInput">URL de Apps Script</label>
-        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-      </div>
-      <div class="grid-2">
-        <button id="btnCloseConfig" type="button" class="btn-secondary">Cancelar</button>
-        <button id="btnSaveConfig" type="button" class="btn-pdf-bar" style="padding:10px;">Guardar URL</button>
-      </div>
+  <footer class="dev-credit">
+    Herramienta desarrollada por <strong>Rafael Torres y José Camacho</strong> Diciembre 2026<br/>
+    <span id="verFoot">Versión 2.6</span>
+  </footer>
+</div>
+
+<div id="verModal" class="modal" onclick="if(event.target===this)closeVer()">
+  <div class="modal-box">
+    <div class="modal-top">
+      <p class="title">Registro de Actualizaciones</p>
+      <button onclick="closeVer()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <ul id="verList" class="modal-list"></ul>
+    <div class="modal-actions">
+      <button onclick="forzarAct()" style="background:var(--gold);color:#260711;">🔄 Forzar Recarga</button>
+      <button onclick="closeVer()" style="background:var(--card2);color:#fff;border:1px solid #8a1f3d;">Cerrar</button>
     </div>
   </div>
+</div>
 
-  <!-- MODAL VISTA AMPLIADA DE FOTO -->
-  <div id="photoModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="img-preview-box">
-      <img id="photoModalImg" src="" alt="Vista previa">
-      <button type="button" class="btn-secondary" style="width:100%;" onclick="document.getElementById('photoModal').classList.remove('open')">Cerrar vista</button>
-    </div>
-  </div>
+<input type="file" id="camIn" accept="image/*" capture="environment" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" />
+<div class="foot">
+  <button class="b-wa" onclick="genWA()">📲 Imágenes WhatsApp</button>
+  <button class="b-pdf" onclick="genPDF()">📄 PDF + Nube</button>
+</div>
+<div id="load"><p id="loadTxt" style="font-weight:700;color:#f5c84c;">Procesando reporte...</p></div>
+<script>
+const APP_VER='v2.6';
+const APP_VER_NUM='2.6';
+const CHANGELOG=[
+  {v:'v2.6',f:'17/12/2026',d:'Conexión actualizada a la nueva implementación de Google Apps Script vinculada a la hoja de cálculo.'},
+  {v:'v2.5',f:'15/12/2026',d:'Botón (+ SKU) en cada máquina para agregar registros adicionales al cambiar de SKU en el turno y diagnóstico de sincronización con Google Sheets.'},
+  {v:'v2.4',f:'10/12/2026',d:'Actualización automática en segundo plano sin tener que pulsar el botón de actualizar.'},
+  {v:'v2.3',f:'10/12/2026',d:'Marca de autoría en pie de página (Rafael Torres y José Camacho Diciembre 2026) y actualización a Versión 2.3.'},
+  {v:'v2.2',f:'10/12/2026',d:'Al guardar el PDF abre automáticamente la opción para enviarlo por WhatsApp e incluye botón de reenvío.'},
+  {v:'v2.1',f:'10/12/2026',d:'Máquinas independientes (permite generar desde 1 foto en máquinas activas) y registro de versiones.'},
+  {v:'v2.0',f:'10/12/2026',d:'Logo oficial Empresas Polar, encabezado Planta Chivacoa 0713 e instalación independiente.'}
+];
+const M13=[
+  'M028 - SUPER CAN CACHORRO 18KGX1UN','M029 - CHAMPS PERRO CARNE TACO 20KGX1UN',
+  'M033 - SUPER CAN CARNE HUESO 18KILOS','M034 - SUPER CAN POLLO 18KILOS',
+  'M035 - DOGOURMET CARNE PARRILLA EXTRA 20KGX1UN','M324 - DOGOURMET CARNE A LA PARRILLA 18KGx1UN',
+  'M327 - DOGOURMET POLLO A LA BRASA 18KGx1UN','M329 - DOGOURMET CACHORROS 18KGx1UN',
+  'M351 - DOGOURMET ASADO NEGRO 18KGx1UN','M378 - DOGOURMET PARRILLA MIXTA 18KGx1UN',
+  'M802 - SUPER CAN CARNE HUESO 10KGx1UN','M803 - DOGOURMET CACHORROS 10KGx1UN',
+  'M806 - DOGOURMET CARNE A LA PARRILLA 10KGx1UN'
+];
+const M2=[
+  'M007 - SUPER CAN CACHORRO 2KGX6UN','M036 - DOGOURMET CARNE PARRILLA EXTRA 2,2KGX5UN',
+  'M326 - DOGOURMET CARNE A LA PARRILLA 2KGx6UN','M330 - DOGOURMET CACHORROS 2KGx6UN',
+  'M338 - DOGOURMET CARNE A LA PARRILLA 4KGx5UN','M339 - DOGOURMET POLLO A LA BRASA 4KGx5UN',
+  'M340 - SUPER CAN CARNE HUESO 4KGx5UN','M347 - DOGOURMET CARNE A LA PARRILLA 1KGx10UN',
+  'M352 - DOGOURMET ASADO NEGRO 4KGx5UN','M379 - DOGOURMET PARRILLA MIXTA 4KGX5UN',
+  'M380 - SUPER CAN CACHORROS 4 KGX5UN','M800 - SUPER CAN CARNE HUESO 2KGX6UN'
+];
+const CONFIG={
+  URL:'https://script.google.com/macros/s/AKfycbxtkw3D1Z65qqUJAABX7PzH42prokvLlRxuvyaekAN66UWn1-PKEzGw4M-x90qfo9o/exec',
+  REF:3,
+  MAQUINAS:[
+    {id:'m1',nombre:'Máquina 1',materiales:M13},
+    {id:'m2',nombre:'Máquina 2',materiales:M2},
+    {id:'m3',nombre:'Máquina 3',materiales:M13}
+  ]
+};
+function openVer(){
+  document.getElementById('verList').innerHTML=CHANGELOG.map(x=>`<li><b>${x.v}</b> (${x.f}): ${x.d}</li>`).join('');
+  document.getElementById('verModal').style.display='flex';
+}
+function closeVer(){document.getElementById('verModal').style.display='none'}
+async function forzarAct(){
+  if('caches'in window){
+    const ks=await caches.keys();
+    await Promise.all(ks.map(k=>caches.delete(k)));
+  }
+  if('serviceWorker'in navigator){
+    const regs=await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r=>r.unregister()));
+  }
+  location.reload();
+}
+function calcVenc(f){
+  if(!f)return'';
+  const[y,m,d]=f.split('-').map(Number);
+  const dt=new Date(y,m-1+13,d);
+  if(dt.getMonth()!==(m-1+13)%12)dt.setDate(0);
+  return`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+let db,cap=null,lastPdf=null;
+const hoy=new Date().toISOString().split('T')[0];
+let state={fecha:hoy,fechaVenc:calcVenc(hoy),turno:'',analista:'',ofs:{},silos:{},mats:{},fotos:{},extraSlots:[]};
 
-  <div id="toast" class="toast"></div>
-
-  <script>
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyIUpQkgUrhdQvnHuS2mlXuGZmVI_FJ4IBH9ZzGIvbC2agThJiilU25fUHAJGTKBDTTqQ/exec';
-    const TZ = 'America/Caracas';
-    const MESES_VENCIMIENTO = 3;
-    const BASE_PHOTOS_PER_SKU = 3;
-    const MAX_SILOS_PER_SKU = 3;
-
-    // Respaldo ordenado para el logo real de Empresas Polar
-    (function setupHeroLogo() {
-      const img = document.getElementById('heroLogoImg');
-      const fallback = document.getElementById('heroLogoFallback');
-      const candidates = ['./logo-polar-empaque.png', './logo-polar.png', './logo-polar_2.png'];
-      let idx = 0;
-
-      function tryNext() {
-        idx++;
-        if (idx < candidates.length) {
-          img.src = candidates[idx];
-        } else {
-          img.style.display = 'none';
-          fallback.style.display = 'inline-block';
-        }
-      }
-
-      img.addEventListener('error', tryNext);
-      if (img.complete && img.naturalWidth === 0) {
-        tryNext();
-      }
-    })();
-
-    // Validador estricto de silos permitidos por ensacadora
-    const ALLOWED_SILOS = {
-      1: [6, 8, 10, 12, 14],
-      2: [5, 7, 9, 11, 13]
-    };
-
-    // Catálogo validado de 19 materiales Procría (sincronizado con pestaña Materiales en Sheets)
-    const DEFAULT_MATERIALES = [
-      { codigo: 'A263', material: 'PROCRÍA MULTIPOLLOS G/SC 20KG X 1UN', lote: '5' },
-      { codigo: 'A265', material: 'PROCRÍA MULTIPOLLOS G/SC 35KG X 1UN', lote: '2' },
-      { codigo: 'A266', material: 'PROCRÍA MULTIPONEDORAS G/SC 20KG X 1 UN', lote: '3' },
-      { codigo: 'A267', material: 'PROCRÍA MULTIPONEDORAS G/SC 35KG X 1 UN', lote: '3' },
-      { codigo: 'A431', material: 'PROCRÍA CRECIMIENTO PORCINO G/SC 40KG X 1 UN', lote: '4' },
-      { codigo: 'A433', material: 'PROCRÍA ENGORDE PORCINO G/SC 40KG X 1 UN', lote: '1' },
-      { codigo: 'A439', material: 'PROCRÍA MULTICERDOS G/SC 20KG X 1 UN', lote: '5' },
-      { codigo: 'A441', material: 'PROCRÍA MULTICERDOS G/SC 35KG X 1 UN', lote: '5' },
-      { codigo: 'A443', material: 'PROCRÍA MEZCLA BASE CERDOS G/SC 40KG X 1 UN', lote: '1' },
-      { codigo: 'A502', material: 'PROCRÍA GALOPE FORTALEZA G/SC 40KG X 1 UN', lote: '1' },
-      { codigo: 'A674', material: 'PROCRÍA INICIADOR TERNERO G/SC 40KG X 1 UN', lote: '5' },
-      { codigo: 'A676', material: 'PROCRÍA MAUTES Y NOVILLOS G/SC 40KG X 1 UN', lote: '3' },
-      { codigo: 'A680', material: 'PROCRÍA VACUNO EN GENERAL G/SC 35KG X 1 UN', lote: '1' },
-      { codigo: 'A684', material: 'PROCRÍA BUFALAS LECHERAS 17% G/SC 35KG X 1 UN', lote: '1' },
-      { codigo: 'A687', material: 'PROCRÍA VACAS LECHERAS 18% G/SC 35KG X 1 UN', lote: '1' },
-      { codigo: 'A693', material: 'PROCRÍA TOROS DE CEBA G/SC 40KG X 1 UN', lote: '2' },
-      { codigo: 'A696', material: 'PROCRÍA VACAS LECHERAS 16% G/SC 20KG X 1 UN', lote: '1' },
-      { codigo: 'A698', material: 'PROCRÍA MEZCLA BASE RUMIANTES G/SC 40KG X 1 UN', lote: '1' },
-      { codigo: 'A699', material: 'PROCRÍA VACAS LECHERAS 20% G/SC 30KG X 1 UN', lote: '1' }
-    ];
-
-    const STORE_KEYS = {
-      url: 'insp_empaque_script_url',
-      analyst: 'insp_empaque_last_analyst',
-      materials: 'insp_empaque_materials_cache'
-    };
-
-    const $ = id => document.getElementById(id);
-
-    let materiales = loadCachedMaterials();
-    let skuUidCounter = 1;
-    let cameraTarget = null;
-    let lastPdfShare = null;
-    let deferredInstallPrompt = null;
-
-    const stations = {
-      1: [createSku()],
-      2: [createSku()]
-    };
-
-    /* ================= INSTALACIÓN PWA ================= */
-    function isStandaloneApp() {
-      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    }
-
-    function updateInstallButtonUI() {
-      const btn = $('btnInstallApp');
-      if (!btn) return;
-      btn.classList.toggle('hidden', isStandaloneApp());
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      updateInstallButtonUI();
+function getAllSlots(){
+  const list=[];
+  CONFIG.MAQUINAS.forEach(base=>{
+    list.push({id:base.id,baseId:base.id,nombre:base.nombre,materiales:base.materiales,isExtra:false});
+    (state.extraSlots||[]).filter(x=>x.baseId===base.id).forEach((ex,idx)=>{
+      list.push({id:ex.id,baseId:base.id,nombre:`${base.nombre} (SKU #${idx+2})`,materiales:base.materiales,isExtra:true});
     });
+  });
+  return list;
+}
+function addSku(baseId){
+  if(!Array.isArray(state.extraSlots))state.extraSlots=[];
+  state.extraSlots.push({id:`${baseId}_sku_${Date.now()}`,baseId});
+  saveDraft();render();
+}
+function delSku(slotId){
+  if(!confirm('¿Eliminar este bloque adicional de cambio de SKU?'))return;
+  state.extraSlots=(state.extraSlots||[]).filter(x=>x.id!==slotId);
+  delete state.ofs[slotId];delete state.silos[slotId];delete state.mats[slotId];delete state.fotos[slotId];
+  saveDraft();render();
+}
+function initDB(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open('PlantaDB',1);
+    r.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains('borrador'))d.createObjectStore('borrador',{keyPath:'k'});
+      if(!d.objectStoreNames.contains('cola'))d.createObjectStore('cola',{keyPath:'id'});
+    };
+    r.onsuccess=e=>{db=e.target.result;res()};r.onerror=rej;
+  });
+}
+function saveDraft(){if(db)db.transaction('borrador','readwrite').objectStore('borrador').put({k:'act',d:state})}
+function loadDraft(){
+  return new Promise(res=>{
+    const r=db.transaction('borrador','readonly').objectStore('borrador').get('act');
+    r.onsuccess=()=>{
+      if(r.result?.d)state={...state,...r.result.d};
+      if(!state.fechaVenc)state.fechaVenc=calcVenc(state.fecha);
+      if(!state.silos)state.silos={};
+      if(!state.mats)state.mats={};
+      if(!Array.isArray(state.extraSlots))state.extraSlots=[];
+      res();
+    };
+  });
+}
+function hasData(id){
+  return!!((state.ofs[id]||'').trim()||(state.silos[id]||'').trim()||(state.mats[id]||'').trim()||(state.fotos[id]||[]).length);
+}
+function render(){
+  document.getElementById('verBadge').textContent=APP_VER;
+  document.getElementById('verSub').textContent=`Versión ${APP_VER_NUM}`;
+  document.getElementById('verFoot').textContent=`Versión ${APP_VER_NUM}`;
+  document.getElementById('fecha').value=state.fecha;
+  document.getElementById('fechaVenc').value=state.fechaVenc;
+  document.getElementById('turno').value=state.turno;
+  document.getElementById('analista').value=state.analista;
+  const cont=document.getElementById('maquinas');cont.innerHTML='';
+  const slots=getAllSlots();
+  let obCount=0,obTotal=slots.length*CONFIG.REF;
+  slots.forEach(m=>{
+    const fs=state.fotos[m.id]||[],n=fs.length,act=hasData(m.id);
+    obCount+=Math.min(n,CONFIG.REF);
+    const pillCls=n>=1?'st-2':(act?'st-0':'st-idle');
+    const lbl=n>=CONFIG.REF?`Completa • ${n}/${CONFIG.REF}`:(n>=1?`Lista • ${n}/${CONFIG.REF}`:(act?`Falta foto • 0/${CONFIG.REF}`:`Inactiva • 0/${CONFIG.REF}`));
+    const actionBtn=m.isExtra
+      ?`<button type="button" class="btn-del-sku" onclick="delSku('${m.id}')">🗑️</button>`
+      :`<button type="button" class="btn-add-sku" onclick="addSku('${m.id}')">+ SKU</button>`;
+    const ths=fs.map((f,i)=>`
+      <div class="th">
+        <div class="th-head">${f.tag}</div>
+        <div class="th-img"><img src="${f.url}"/><button class="del" onclick="delFoto('${m.id}',${i})">×</button></div>
+        <input type="text" class="th-obs" placeholder="Observación..." value="${(f.obs||'').replace(/"/g,'&quot;')}" oninput="setFotoObs('${m.id}',${i},this.value)"/>
+      </div>`).join('');
+    const selMat=state.mats[m.id]||'';
+    const opts=['<option value="">Seleccionar material...</option>'].concat(m.materiales.map(x=>`<option value="${x}" ${selMat===x?'selected':''}>${x}</option>`)).join('');
+    const card=document.createElement('div');
+    card.className=m.isExtra?'card card-extra':'card';
+    card.innerHTML=`
+      <div class="l-top">
+        <p class="title">${m.nombre}</p>
+        <div class="l-actions">${actionBtn}<span class="pill ${pillCls}">${lbl}</span></div>
+      </div>
+      <div class="grid">
+        <div><label>Orden de Fabricación *</label><input type="text" placeholder="Ej. OF-045" value="${state.ofs[m.id]||''}" oninput="setOF('${m.id}',this.value)"/></div>
+        <div><label>Silo *</label><input type="text" placeholder="Ej. Silo 3" value="${state.silos[m.id]||''}" oninput="setSilo('${m.id}',this.value)"/></div>
+      </div>
+      <div class="full"><label>Material *</label><select onchange="setMat('${m.id}',this.value)">${opts}</select></div>
+      <div class="btns">
+        <label for="camIn" class="btn-c" onclick="return prepCam(event,'${m.id}',false)">📷 Tomar Foto (${Math.min(n,3)}/3)</label>
+        <label for="camIn" class="btn-c btn-e" onclick="return prepCam(event,'${m.id}',true)">➕ Foto Extra</label>
+      </div>
+      <div class="thumbs">${ths}</div>`;
+    cont.appendChild(card);
+  });
+  document.getElementById('totFotos').textContent=`📷 ${obCount}/${obTotal}`;
+  document.getElementById('progFill').style.width=`${Math.round((obCount/obTotal)*100)}%`;
+}
+function setOF(id,v){state.ofs[id]=v;saveDraft()}
+function setSilo(id,v){state.silos[id]=v;saveDraft()}
+function setMat(id,v){state.mats[id]=v;saveDraft()}
+function setFotoObs(mId,i,v){if(state.fotos[mId]?.[i]){state.fotos[mId][i].obs=v;saveDraft()}}
 
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      updateInstallButtonUI();
-      showToast('✅ App instalada en la pantalla de inicio');
+function prepCam(e,mId,extra){
+  if(!state.analista.trim()||!(state.ofs[mId]||'').trim()||!(state.silos[mId]||'').trim()||!(state.mats[mId]||'').trim()){
+    e.preventDefault();
+    alert('Ingresa primero Analista, Orden de Fabricación, Silo y Material para sellar la foto.');
+    return false;
+  }
+  cap={mId,extra};document.getElementById('camIn').value='';return true;
+}
+document.getElementById('camIn').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file||!cap)return;
+  const{mId,extra}=cap,m=getAllSlots().find(x=>x.id===mId);
+  if(!m)return;
+  const num=(state.fotos[mId]||[]).length+1;
+  const tag=(extra||num>3)?`Extra #${num-3>0?num-3:1}`:`Muestra ${num}/3`;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const sc=Math.min(1,1200/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
+      const now=new Date(),fh=`${now.toLocaleDateString('es-VE')} ${now.toLocaleTimeString('es-VE')}`;
+      const bh=Math.max(88,Math.round(h*.15)),fs=Math.max(14,Math.round(w*.019));
+      cx.fillStyle='rgba(48,10,21,.88)';cx.fillRect(0,h-bh,w,bh);
+      cx.fillStyle='#fff';cx.font=`bold ${fs}px sans-serif`;
+      cx.fillText(`${m.nombre} | ${tag} | OF: ${state.ofs[mId]} | Silo: ${state.silos[mId]}`,16,h-bh+fs+5);
+      cx.fillStyle='#f5c84c';cx.font=`bold ${Math.round(fs*.9)}px sans-serif`;
+      cx.fillText(`Mat: ${state.mats[mId]}`,16,h-bh+fs*2+11);
+      cx.fillStyle='#f9b4c7';cx.font=`${Math.round(fs*.88)}px sans-serif`;
+      cx.fillText(`Fecha: ${fh} | Vence: ${state.fechaVenc} | Analista: ${state.analista}`,16,h-10);
+      if(!state.fotos[mId])state.fotos[mId]=[];
+      state.fotos[mId].push({tag,url:cv.toDataURL('image/jpeg',.8),fh,obs:''});
+      saveDraft();render();
+    };img.src=ev.target.result;
+  };rd.readAsDataURL(file);
+});
+function delFoto(mId,i){
+  if(!confirm('¿Eliminar esta foto?'))return;
+  state.fotos[mId].splice(i,1);
+  state.fotos[mId].forEach((f,idx)=>f.tag=idx<3?`Muestra ${idx+1}/3`:`Extra #${idx-2}`);
+  saveDraft();render();
+}
+function getActivas(){return getAllSlots().filter(m=>hasData(m.id))}
+function validar(){
+  const err=[];
+  if(!state.fecha)err.push('- Falta la Fecha.');
+  if(!state.fechaVenc)err.push('- Falta la Fecha de Vencimiento.');
+  if(!state.turno)err.push('- Falta el Turno.');
+  if(!state.analista.trim())err.push('- Falta el nombre del Analista.');
+  const act=getActivas();
+  if(!act.length)err.push('- Registra al menos una máquina con OF, Silo, Material y 1 foto.');
+  act.forEach(m=>{
+    if(!(state.ofs[m.id]||'').trim())err.push(`- Falta la Orden de Fabricación en ${m.nombre}.`);
+    if(!(state.silos[m.id]||'').trim())err.push(`- Falta el Silo en ${m.nombre}.`);
+    if(!(state.mats[m.id]||'').trim())err.push(`- Falta el Material en ${m.nombre}.`);
+    if((state.fotos[m.id]||[]).length<1)err.push(`- Toma al menos 1 foto en ${m.nombre}.`);
+  });
+  if(err.length){alert('Corrige lo siguiente:\n\n'+err.join('\n'));return false}
+  return true;
+}
+const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+
+function getLogoData(){
+  return new Promise(res=>{
+    const el=document.getElementById('polarLogo');
+    if(el&&el.style.display!=='none'&&el.complete&&el.naturalWidth>0){
+      const c=document.createElement('canvas');c.width=el.naturalWidth;c.height=el.naturalHeight;
+      c.getContext('2d').drawImage(el,0,0);
+      res({url:c.toDataURL('image/png'),img:el,w:el.naturalWidth,h:el.naturalHeight});
+      return;
+    }
+    const svg=new XMLSerializer().serializeToString(document.getElementById('polarSvg'));
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');c.width=420;c.height=118;
+      c.getContext('2d').drawImage(img,0,0,420,118);
+      res({url:c.toDataURL('image/png'),img,w:420,h:118});
+    };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  });
+}
+
+async function shareLastPDF(){
+  if(!lastPdf)return;
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[lastPdf.file]})){
+      await navigator.share({title:lastPdf.title,text:lastPdf.text,files:[lastPdf.file]});
+    }else{
+      alert('El PDF ya se guardó en tu carpeta Descargas. Puedes adjuntarlo manualmente en WhatsApp.');
+    }
+  }catch(e){
+    if(e.name!=='AbortError')alert('El PDF se guardó en Descargas. Si deseas enviarlo ahora, toca el botón verde "Enviar PDF" arriba.');
+  }
+}
+
+async function genPDF(){
+  if(!validar())return;
+  const ld=document.getElementById('load');
+  document.getElementById('loadTxt').textContent='Generando PDF y preparando WhatsApp...';ld.style.display='flex';
+  try{
+    const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4'),logo=await getLogoData();
+    doc.setFillColor(105,22,45);doc.rect(10,10,190,27,'F');
+    doc.setFillColor(255,255,255);doc.roundedRect(13,12.5,44,14,2,2,'F');
+    const rLogo=Math.min(42/logo.w,12/logo.h),lw=logo.w*rLogo,lh=logo.h*rLogo;
+    doc.addImage(logo.url,'PNG',13+(44-lw)/2,12.5+(14-lh)/2,lw,lh);
+    doc.setTextColor(245,200,76);doc.setFontSize(10.2);doc.setFont(undefined,'bold');
+    doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',60,18.5);
+    doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'normal');
+    doc.text(`Planta Chivacoa 0713  •  Versión ${APP_VER_NUM}`,60,24);
+    doc.text(`Fecha: ${state.fecha}  |  Vence: ${state.fechaVenc}  |  Turno: ${state.turno}  |  Analista: ${state.analista}`,14,33);
+    let y=43,tot=0,ofsArr=[],obsArr=[];
+    for(const m of getActivas()){
+      const ofv=state.ofs[m.id],silov=state.silos[m.id],matv=state.mats[m.id],fs=state.fotos[m.id]||[];
+      ofsArr.push(`${m.nombre}: OF ${ofv} | Silo ${silov} [${matv}]`);tot+=fs.length;
+      if(y>230){doc.addPage();y=16}
+      doc.setFillColor(252,238,242);doc.rect(10,y,190,12,'F');
+      doc.setTextColor(105,22,45);doc.setFontSize(10.5);doc.setFont(undefined,'bold');
+      doc.text(`${m.nombre.toUpperCase()} — OF: ${ofv}  |  Silo: ${silov}  (${fs.length} fotos)`,14,y+5);
+      doc.setFontSize(8.5);doc.setTextColor(166,28,64);
+      doc.text(`Material: ${matv}`,14,y+10);y+=15;
+      for(let r=0;r<fs.length;r+=3){
+        if(y>235){doc.addPage();y=16}
+        let maxH=44;
+        for(let c=0;c<3&&r+c<fs.length;c++){
+          const f=fs[r+c],x=12+c*63,ob=(f.obs||'').trim();
+          if(ob)obsArr.push(`${m.nombre} (${f.tag}): ${ob}`);
+          doc.addImage(f.url,'JPEG',x,y,60,43);
+          doc.setFontSize(7.5);doc.setTextColor(80,20,38);
+          const lns=doc.splitTextToSize(`${f.tag}: ${ob||'Sin observación'}`,60);
+          doc.text(lns,x,y+46.5);
+          maxH=Math.max(maxH,46+lns.length*3.3);
+        }
+        y+=maxH+3;
+      }
+      y+=4;
+    }
+    doc.setFontSize(7.5);doc.setTextColor(130,90,102);
+    doc.text(`Herramienta desarrollada por Rafael Torres y José Camacho Diciembre 2026 • Versión ${APP_VER_NUM}`,105,290,{align:'center'});
+    const fSnap=state.fecha,tSnap=state.turno,aSnap=state.analista;
+    const fileName=`SeguimientoCodificacion_${fSnap}_${tSnap}_${aSnap.replace(/\s+/g,'_')}.pdf`;
+    doc.save(fileName);
+    const pdfBlob=doc.output('blob');
+    const pdfFile=new File([pdfBlob],fileName,{type:'application/pdf'});
+    lastPdf={
+      file:pdfFile,
+      title:`Seguimiento Codificación ${fSnap}`,
+      text:`Reporte Seguimiento de Punto de Codificación - Planta Chivacoa 0713 (${fSnap} | Turno ${tSnap} | Analista: ${aSnap})`
+    };
+    await addCola({
+      id:'rep_'+Date.now(),fileName,pdfBase64:doc.output('datauristring').split(',')[1],
+      fecha:fSnap,turno:`${tSnap} (Vence: ${state.fechaVenc})`,analista:aSnap,
+      opsResumen:ofsArr.join(' | '),totalFotos:tot,observacionesResumen:obsArr.join(' ; ')||'Sin novedades'
     });
+    state.ofs={};state.silos={};state.mats={};state.fotos={};state.extraSlots=[];
+    saveDraft();render();
+    document.getElementById('pdfShareBar').style.display='flex';
+    ld.style.display='none';
+    syncCola(false);
+    await shareLastPDF();
+  }catch(e){ld.style.display='none';alert('Error: '+e.message)}
+}
 
-    async function handleInstallClick() {
-      if (deferredInstallPrompt) {
-        try {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            deferredInstallPrompt = null;
-          }
-        } catch {
-          $('installModal').classList.add('open');
-        }
-      } else {
-        $('installModal').classList.add('open');
+async function genWA(){
+  if(!validar())return;
+  const ld=document.getElementById('load');
+  document.getElementById('loadTxt').textContent='Generando imágenes WhatsApp...';ld.style.display='flex';
+  try{
+    const files=[],logo=await getLogoData();
+    for(const m of getActivas()){
+      const fs=state.fotos[m.id]||[],rows=Math.ceil(fs.length/3),H=215+rows*300;
+      const cv=document.createElement('canvas');cv.width=1080;cv.height=H;
+      const cx=cv.getContext('2d');
+      cx.fillStyle='#fff';cx.fillRect(0,0,1080,H);
+      cx.fillStyle='#69162d';cx.fillRect(0,0,1080,192);
+      cx.fillStyle='#fff';cx.fillRect(30,24,220,72);
+      const rLogo=Math.min(210/logo.w,64/logo.h),lw=logo.w*rLogo,lh=logo.h*rLogo;
+      cx.drawImage(logo.img,30+(220-lw)/2,24+(72-lh)/2,lw,lh);
+      cx.fillStyle='#f5c84c';cx.font='bold 23px sans-serif';
+      cx.fillText('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO',268,52);
+      cx.fillStyle='#fff';cx.font='bold 21px sans-serif';
+      cx.fillText(`Planta Chivacoa 0713  |  ${m.nombre.toUpperCase()} — OF: ${state.ofs[m.id]} | Silo: ${state.silos[m.id]}`,268,86);
+      cx.fillStyle='#f5c84c';cx.font='bold 21px sans-serif';
+      cx.fillText(`Material: ${state.mats[m.id]}`,30,134);
+      cx.fillStyle='#f9b4c7';cx.font='20px sans-serif';
+      cx.fillText(`Fecha: ${state.fecha} | Vence: ${state.fechaVenc} | Turno: ${state.turno} | Analista: ${state.analista}`,30,170);
+      let y=212;
+      for(let i=0;i<fs.length;i++){
+        const col=i%3;if(col===0&&i>0)y+=300;
+        const x=36+col*342,img=await loadImg(fs[i].url);
+        cx.drawImage(img,x,y,324,243);
+        cx.fillStyle='#fceef2';cx.fillRect(x,y+243,324,42);
+        cx.strokeStyle='#e2b4c2';cx.strokeRect(x,y+243,324,42);
+        cx.fillStyle='#69162d';cx.font='bold 18px sans-serif';
+        const txt=`${fs[i].tag}: ${(fs[i].obs||'').trim()||'Sin obs.'}`;
+        cx.fillText(txt.length>34?txt.substring(0,33)+'…':txt,x+8,y+270);
       }
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));
+      const cleanName=m.nombre.replace(/[^a-zA-Z0-9_-]/g,'_');
+      files.push(new File([blob],`${cleanName}_OF_${state.ofs[m.id]}_Silo_${state.silos[m.id]}.jpg`,{type:'image/jpeg'}));
     }
-
-    function createSku() {
-      return {
-        uid: 'sku_' + (skuUidCounter++),
-        of: '',
-        silos: [],
-        codigo: '',
-        material: '',
-        lote: '',
-        tipos: ['Empaque', 'Codificación', 'Sellado'],
-        estatus: 'Conforme',
-        observaciones: '',
-        photos: []
-      };
+    if(navigator.canShare&&navigator.canShare({files})){
+      await navigator.share({title:`Seguimiento Codificación ${state.fecha}`,files});
+    }else{
+      files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});
+      alert('Imágenes descargadas en tu galería.');
     }
+  }finally{ld.style.display='none'}
+}
 
-    function loadCachedMaterials() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORE_KEYS.materials) || '[]');
-        if (Array.isArray(raw) && raw.length > 0) return raw;
-      } catch {}
-      return DEFAULT_MATERIALES.slice();
-    }
+const addCola=p=>new Promise(r=>{const tx=db.transaction('cola','readwrite');tx.objectStore('cola').put(p);tx.oncomplete=()=>{updBanner();r()}});
+const getCola=()=>new Promise(r=>{const q=db.transaction('cola','readonly').objectStore('cola').getAll();q.onsuccess=()=>r(q.result||[])});
+const delCola=id=>new Promise(r=>{const tx=db.transaction('cola','readwrite');tx.objectStore('cola').delete(id);tx.oncomplete=r});
 
-    function getScriptUrl() {
-      return (localStorage.getItem(STORE_KEYS.url) || DEFAULT_SCRIPT_URL || '').trim();
-    }
+async function updBanner(){
+  const p=await getCola(),b=document.getElementById('syncBar');
+  b.style.display=p.length?'flex':'none';
+  if(p.length)document.getElementById('syncTxt').textContent=`${p.length} reporte(s) en cola sin subir`;
+}
+async function syncCola(manual=false){
+  await updBanner();if(!navigator.onLine){if(manual)alert('Sin conexión a internet.');return;}
+  let lastErr='';
+  for(const item of await getCola()){
+    try{
+      const r=await fetch(CONFIG.URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(item)});
+      const txt=await r.text();
+      let j=null;
+      try{j=JSON.parse(txt);}catch(_){}
+      if(j&&j.status==='ok'){await delCola(item.id);}
+      else{lastErr=(j&&j.message)?j.message:'Google Apps Script bloqueó el acceso. Verifica que esté implementado como "Cualquier usuario".';}
+    }catch(e){lastErr=e.message;}
+  }
+  await updBanner();
+  if(manual&&lastErr)alert('No se pudo subir a Google Sheets:\n\n'+lastErr);
+}
+function updNet(){
+  const el=document.getElementById('net');
+  if(navigator.onLine){el.textContent='● En línea';el.className='badge on';syncCola(false)}
+  else{el.textContent='● Sin señal (Offline)';el.className='badge off'}
+}
+window.addEventListener('online',updNet);window.addEventListener('offline',updNet);
+document.getElementById('fecha').addEventListener('change',e=>{
+  state.fecha=e.target.value;state.fechaVenc=calcVenc(state.fecha);
+  document.getElementById('fechaVenc').value=state.fechaVenc;saveDraft();
+});
+document.getElementById('fechaVenc').addEventListener('change',e=>{state.fechaVenc=e.target.value;saveDraft()});
+document.getElementById('turno').addEventListener('change',e=>{state.turno=e.target.value;saveDraft()});
+document.getElementById('analista').addEventListener('input',e=>{state.analista=e.target.value;saveDraft()});
 
-    function escapeHtml(v) {
-      return String(v ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(msg, ms = 3000) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => {
-        el.classList.remove('show');
-      }, ms);
-    }
-
-    function formatSilos(arr) {
-      const sorted = [...arr].sort((a, b) => a - b);
-      if (sorted.length === 0) return '';
-      if (sorted.length === 1) return `Silo ${sorted[0]}`;
-      return `Silos ${sorted.join(', ')}`;
-    }
-
-    function getSiloStatusMeta(ens, silos) {
-      const allowed = ALLOWED_SILOS[ens];
-      if (!silos.length) {
-        return {
-          text: `Permitidos: ${allowed.join(', ')} (1 a ${MAX_SILOS_PER_SKU})`,
-          boxClass: '',
-          pillClass: ''
-        };
-      }
-      const allValid = silos.every(n => allowed.includes(n)) && silos.length <= MAX_SILOS_PER_SKU;
-      if (allValid) {
-        return {
-          text: `✓ ${formatSilos(silos)} (${silos.length}/${MAX_SILOS_PER_SKU})`,
-          boxClass: 'valid',
-          pillClass: 'valid'
-        };
-      }
-      return {
-        text: `Solo: ${allowed.join(', ')} (máx. ${MAX_SILOS_PER_SKU})`,
-        boxClass: 'invalid',
-        pillClass: 'error'
-      };
-    }
-
-    function getLocalDateParts() {
-      const now = new Date();
-      const fmt = new Intl.DateTimeFormat('en-GB', {
-        timeZone: TZ,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      });
-      const p = {};
-      fmt.formatToParts(now).forEach(part => { p[part.type] = part.value; });
-      const hour = p.hour === '24' ? '00' : p.hour;
-      return {
-        year: p.year,
-        month: p.month,
-        day: p.day,
-        hour,
-        minute: p.minute,
-        second: p.second,
-        isoDate: `${p.year}-${p.month}-${p.day}`,
-        display: `${p.day}/${p.month}/${p.year} ${hour}:${p.minute}`,
-        stampId: `${p.year}${p.month}${p.day}-${hour}${p.minute}${p.second}`
-      };
-    }
-
-    function addMonthsIso(isoDate, months) {
-      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return '';
-      const y = parseInt(m[1], 10);
-      const mo = parseInt(m[2], 10);
-      const d = parseInt(m[3], 10);
-      const total = (y * 12 + (mo - 1)) + months;
-      const ty = Math.floor(total / 12);
-      const tm = (total % 12) + 1;
-      const maxDay = new Date(Date.UTC(ty, tm, 0)).getUTCDate();
-      const td = Math.min(d, maxDay);
-      return `${ty}-${String(tm).padStart(2, '0')}-${String(td).padStart(2, '0')}`;
-    }
-
-    function formatDisplayDate(iso) {
-      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (!m) return String(iso || '-');
-      return `${m[3]}/${m[2]}/${m[1]}`;
-    }
-
-    function statusEmoji(estatus) {
-      if (estatus === 'Conforme') return '✅';
-      if (estatus === 'Con Observación') return '⚠️';
-      return '❌';
-    }
-
-    function updateClockAndDefaults(initAll = false) {
-      const dt = getLocalDateParts();
-      $('clockBadge').textContent = `${dt.hour}:${dt.minute}`;
-      if (initAll) {
-        $('fechaInput').value = dt.isoDate;
-        $('vencimientoInput').value = addMonthsIso(dt.isoDate, MESES_VENCIMIENTO);
-        const h = parseInt(dt.hour, 10);
-        $('turnoSelect').value = h >= 6 && h < 18 ? '6-18' : '18-6';
-      }
-    }
-
-    /* ================= INDEXEDDB PARA COLA OFFLINE CON FOTOS ================= */
-    const DB_NAME = 'insp_empaque_db_v3';
-    const DB_STORE = 'pending_reports';
-
-    function openDb() {
-      return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = e => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) {
-            db.createObjectStore(DB_STORE, { keyPath: 'reportId' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function dbGetAll() {
-      try {
-        const db = await openDb();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, 'readonly');
-          const req = tx.objectStore(DB_STORE).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => reject(req.error);
-        });
-      } catch {
-        return [];
-      }
-    }
-
-    async function dbPut(record) {
-      const db = await openDb();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put(record);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function dbDelete(reportId) {
-      const db = await openDb();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).delete(reportId);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function refreshPendingBanner() {
-      const list = await dbGetAll();
-      $('pendingCount').textContent = list.length;
-      $('pendingBanner').classList.toggle('show', list.length > 0);
-    }
-
-    function updateConnectionUI() {
-      const online = navigator.onLine;
-      $('statusPill').classList.toggle('offline', !online);
-      $('statusDot').classList.toggle('offline', !online);
-      $('statusText').textContent = online ? 'En línea' : 'Sin red';
-    }
-
-    /* ================= SINCRONIZACIÓN SILENCIOSA DE MATERIALES ================= */
-    async function silentSyncMaterials() {
-      const url = getScriptUrl();
-      if (!url || !navigator.onLine) return;
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (json && json.ok && Array.isArray(json.materiales) && json.materiales.length > 0) {
-          materiales = json.materiales;
-          localStorage.setItem(STORE_KEYS.materials, JSON.stringify(materiales));
-          [1, 2].forEach(ens => {
-            stations[ens].forEach(sku => {
-              const sel = document.querySelector(`[data-sku="${sku.uid}"] select`);
-              if (sel) sel.innerHTML = buildMaterialOptions(sku.codigo);
-            });
-          });
-        }
-      } catch {
-        // Silencioso: conserva los 19 materiales en caché local
-      }
-    }
-
-    /* ================= RENDER DE ENSACADORA 1 Y 2 ================= */
-    function isSkuStarted(sku) {
-      return Boolean(
-        sku.of.trim() ||
-        sku.silos.length > 0 ||
-        sku.codigo.trim() ||
-        sku.material.trim() ||
-        sku.lote.trim() ||
-        sku.observaciones.trim() ||
-        sku.photos.length > 0
-      );
-    }
-
-    function updateProgressAndBadges() {
-      let totalPhotos = 0;
-      let totalTarget = 0;
-
-      [1, 2].forEach(ens => {
-        const skus = stations[ens];
-        const ensPhotos = skus.reduce((sum, s) => sum + s.photos.length, 0);
-        const ensTarget = skus.length * BASE_PHOTOS_PER_SKU;
-        const anyStarted = skus.some(isSkuStarted);
-
-        totalPhotos += ensPhotos;
-        totalTarget += ensTarget;
-
-        const badge = $(`badgeEns${ens}`);
-        badge.classList.remove('active', 'done');
-        if (ensPhotos >= ensTarget && ensTarget > 0) {
-          badge.classList.add('done');
-          badge.textContent = `Lista • ${ensPhotos}/${ensTarget}`;
-        } else if (anyStarted) {
-          badge.classList.add('active');
-          badge.textContent = `Activa • ${ensPhotos}/${ensTarget}`;
-        } else {
-          badge.textContent = `Inactiva • 0/${ensTarget}`;
-        }
-      });
-
-      const pct = totalTarget > 0 ? Math.min(100, Math.round((totalPhotos / totalTarget) * 100)) : 0;
-      $('progressLabel').textContent = `📷 ${totalPhotos}/${totalTarget}`;
-      $('progressFill').style.width = `${pct}%`;
-    }
-
-    function buildMaterialOptions(selectedCode) {
-      const opts = ['<option value="">Seleccionar material...</option>'];
-      materiales.forEach(m => {
-        const sel = m.codigo === selectedCode ? ' selected' : '';
-        opts.push(`<option value="${escapeHtml(m.codigo)}"${sel}>${escapeHtml(m.codigo)} — ${escapeHtml(m.material)} (Lote ${escapeHtml(m.lote)})</option>`);
-      });
-      return opts.join('');
-    }
-
-    function renderStation(ens) {
-      const container = $(`skusEns${ens}`);
-      const skus = stations[ens];
-      const allowed = ALLOWED_SILOS[ens];
-
-      container.innerHTML = skus.map((sku, idx) => {
-        const baseCount = sku.photos.filter(p => !p.isExtra).length;
-        const isBaseFull = baseCount >= BASE_PHOTOS_PER_SKU;
-        const hasMultiple = skus.length > 1;
-        const siloMeta = getSiloStatusMeta(ens, sku.silos);
-
-        const siloChipsHtml = allowed.map(num => `
-          <button type="button"
-            class="silo-chip ${sku.silos.includes(num) ? 'active' : ''}"
-            data-silo="${num}"
-            onclick="toggleSkuSilo(${ens}, '${sku.uid}', ${num})">
-            <span class="silo-sub">Silo</span>
-            <span class="silo-num">${num}</span>
-          </button>
-        `).join('');
-
-        const thumbsHtml = sku.photos.length
-          ? `<div class="thumb-grid">
-              ${sku.photos.map(p => `
-                <div class="thumb-card">
-                  <img src="${p.dataUrl}" alt="${escapeHtml(p.label)}" onclick="viewPhotoById(${ens}, '${sku.uid}', '${p.id}')">
-                  <span class="thumb-tag">${escapeHtml(p.label)}</span>
-                  <button type="button" class="thumb-del" onclick="removePhoto(${ens}, '${sku.uid}', '${p.id}')" title="Borrar foto">×</button>
-                </div>
-              `).join('')}
-            </div>`
-          : '';
-
-        return `
-          <div class="sku-block" data-sku="${sku.uid}">
-            ${(hasMultiple || idx > 0) ? `
-              <div class="sku-head">
-                <span class="sku-label">SKU ${idx + 1} ${sku.codigo ? '· ' + escapeHtml(sku.codigo) : ''}</span>
-                ${hasMultiple ? `<button type="button" class="btn-remove-sku" onclick="removeSku(${ens}, '${sku.uid}')">× Quitar</button>` : ''}
-              </div>
-            ` : ''}
-
-            <div class="field">
-              <label>Orden de Fabricación <span class="req">*</span></label>
-              <input type="text" value="${escapeHtml(sku.of)}" placeholder="Ej. OF-045"
-                oninput="updateSkuField(${ens}, '${sku.uid}', 'of', this.value)">
-            </div>
-
-            <div class="field">
-              <div id="siloBox_${sku.uid}" class="silo-box ${siloMeta.boxClass}">
-                <div class="silo-label-row">
-                  <label>Silo(s) <span class="req">*</span></label>
-                  <span id="siloStatus_${sku.uid}" class="silo-status ${siloMeta.pillClass}">${escapeHtml(siloMeta.text)}</span>
-                </div>
-                <div class="silo-grid">
-                  ${siloChipsHtml}
-                </div>
-              </div>
-            </div>
-
-            <div class="field">
-              <label>Material <span class="req">*</span></label>
-              <select onchange="selectSkuMaterial(${ens}, '${sku.uid}', this.value)">
-                ${buildMaterialOptions(sku.codigo)}
-              </select>
-            </div>
-
-            <div class="grid-2 field">
-              <div>
-                <label>Código</label>
-                <input type="text" id="cod_${sku.uid}" value="${escapeHtml(sku.codigo)}" placeholder="Auto" readonly>
-              </div>
-              <div>
-                <label>Lote <span class="req">*</span></label>
-                <input type="text" id="lot_${sku.uid}" value="${escapeHtml(sku.lote)}" placeholder="Auto / Editable"
-                  oninput="updateSkuField(${ens}, '${sku.uid}', 'lote', this.value)">
-              </div>
-            </div>
-
-            <div class="photo-btns">
-              <button type="button" class="btn-photo-main ${isBaseFull ? 'full' : ''}" onclick="triggerCamera(${ens}, '${sku.uid}', ${isBaseFull})">
-                📷 ${isBaseFull ? `Fotos (${baseCount}/3)` : `Tomar Foto (${baseCount}/3)`}
-              </button>
-              <button type="button" class="btn-photo-extra" onclick="triggerCamera(${ens}, '${sku.uid}', true)">
-                + Foto Extra
-              </button>
-            </div>
-
-            ${thumbsHtml}
-
-            <details class="mini-details">
-              <summary>▾ Inspección (${escapeHtml(sku.estatus)}${sku.observaciones ? ' · Con obs.' : ''})</summary>
-              <div class="mini-details-body">
-                <div class="field">
-                  <label>Tipo de Inspección</label>
-                  <div class="grid-3">
-                    ${['Empaque', 'Codificación', 'Sellado'].map(tipo => `
-                      <button type="button" class="choice-btn tipo-chip ${sku.tipos.includes(tipo) ? 'active' : ''}"
-                        onclick="toggleSkuTipo(${ens}, '${sku.uid}', '${tipo}', this)">${tipo}</button>
-                    `).join('')}
-                  </div>
-                </div>
-                <div class="field">
-                  <label>Estatus</label>
-                  <div class="grid-3">
-                    ${[
-                      ['Conforme', '✅ Conforme'],
-                      ['Con Observación', '⚠️ Observ.'],
-                      ['No Conforme', '❌ No Conf.']
-                    ].map(([val, lbl]) => `
-                      <button type="button" class="choice-btn estatus-btn ${sku.estatus === val ? 'active' : ''}"
-                        data-value="${val}" onclick="setSkuEstatus(${ens}, '${sku.uid}', '${val}')">${lbl}</button>
-                    `).join('')}
-                  </div>
-                </div>
-                <div class="field">
-                  <label>Observaciones</label>
-                  <textarea placeholder="Novedades de codificación, empaque o sellado..."
-                    oninput="updateSkuField(${ens}, '${sku.uid}', 'observaciones', this.value)">${escapeHtml(sku.observaciones)}</textarea>
-                </div>
-              </div>
-            </details>
-          </div>
-        `;
-      }).join('');
-
-      updateProgressAndBadges();
-    }
-
-    function findSku(ens, uid) {
-      return stations[ens].find(s => s.uid === uid) || null;
-    }
-
-    window.addSku = function (ens) {
-      stations[ens].push(createSku());
-      renderStation(ens);
-      showToast(`Nuevo SKU agregado en Ensacadora ${ens}`);
-    };
-
-    window.removeSku = function (ens, uid) {
-      if (stations[ens].length <= 1) return;
-      stations[ens] = stations[ens].filter(s => s.uid !== uid);
-      renderStation(ens);
-    };
-
-    window.updateSkuField = function (ens, uid, field, value) {
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-      sku[field] = value;
-      updateProgressAndBadges();
-    };
-
-    window.toggleSkuSilo = function (ens, uid, siloNum) {
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-      const allowed = ALLOWED_SILOS[ens];
-
-      if (!allowed.includes(siloNum)) {
-        showToast(`⚠️ Silo ${siloNum} no válido para Ensacadora ${ens}. Permitidos: ${allowed.join(', ')}.`);
-        return;
-      }
-
-      if (sku.silos.includes(siloNum)) {
-        sku.silos = sku.silos.filter(n => n !== siloNum);
-      } else {
-        if (sku.silos.length >= MAX_SILOS_PER_SKU) {
-          showToast(`⚠️ Máximo ${MAX_SILOS_PER_SKU} silos por SKU en Ensacadora ${ens}. Desmarca uno para cambiarlo.`);
-          return;
-        }
-        sku.silos = [...sku.silos, siloNum].sort((a, b) => a - b);
-      }
-
-      const box = $(`siloBox_${uid}`);
-      const pill = $(`siloStatus_${uid}`);
-      if (box && pill) {
-        const meta = getSiloStatusMeta(ens, sku.silos);
-        box.classList.remove('valid', 'invalid');
-        pill.classList.remove('valid', 'error');
-        if (meta.boxClass) box.classList.add(meta.boxClass);
-        if (meta.pillClass) pill.classList.add(meta.pillClass);
-        pill.textContent = meta.text;
-        box.querySelectorAll('.silo-chip').forEach(btn => {
-          const n = parseInt(btn.dataset.silo, 10);
-          btn.classList.toggle('active', sku.silos.includes(n));
-        });
-      }
-      updateProgressAndBadges();
-    };
-
-    window.selectSkuMaterial = function (ens, uid, codigo) {
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-      const mat = materiales.find(m => m.codigo === codigo);
-      if (mat) {
-        sku.codigo = mat.codigo;
-        sku.material = mat.material;
-        sku.lote = String(mat.lote || '');
-      } else {
-        sku.codigo = '';
-        sku.material = '';
-        sku.lote = '';
-      }
-      const codEl = $(`cod_${uid}`);
-      const lotEl = $(`lot_${uid}`);
-      if (codEl) codEl.value = sku.codigo;
-      if (lotEl) lotEl.value = sku.lote;
-      updateProgressAndBadges();
-    };
-
-    window.toggleSkuTipo = function (ens, uid, tipo, btn) {
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-      if (sku.tipos.includes(tipo)) {
-        if (sku.tipos.length === 1) return;
-        sku.tipos = sku.tipos.filter(t => t !== tipo);
-        btn.classList.remove('active');
-      } else {
-        sku.tipos.push(tipo);
-        btn.classList.add('active');
-      }
-    };
-
-    window.setSkuEstatus = function (ens, uid, val) {
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-      sku.estatus = val;
-      const block = document.querySelector(`[data-sku="${uid}"]`);
-      if (!block) return;
-      block.querySelectorAll('.estatus-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.value === val);
-      });
-      const sum = block.querySelector('summary');
-      if (sum) sum.textContent = `▾ Inspección (${val}${sku.observaciones ? ' · Con obs.' : ''})`;
-    };
-
-    /* ================= CAPTURA Y ESTAMPADO DE FOTOS ================= */
-    window.triggerCamera = function (ens, uid, isExtra) {
-      cameraTarget = { ens, uid, isExtra: Boolean(isExtra) };
-      const inp = $('cameraInput');
-      inp.value = '';
-      inp.click();
-    };
-
-    window.removePhoto = function (ens, uid, photoId) {
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-      sku.photos = sku.photos.filter(p => p.id !== photoId);
-      let b = 0, ex = 0;
-      sku.photos.forEach(p => {
-        if (!p.isExtra) { b++; p.label = `Foto ${b}`; }
-        else { ex++; p.label = `Extra ${ex}`; }
-      });
-      renderStation(ens);
-    };
-
-    window.viewPhotoById = function (ens, uid, photoId) {
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-      const ph = sku.photos.find(p => p.id === photoId);
-      if (!ph) return;
-      $('photoModalImg').src = ph.dataUrl;
-      $('photoModal').classList.add('open');
-    };
-
-    $('cameraInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file || !cameraTarget) return;
-
-      const { ens, uid, isExtra } = cameraTarget;
-      const sku = findSku(ens, uid);
-      if (!sku) return;
-
-      const idx = stations[ens].indexOf(sku) + 1;
-      const baseCount = sku.photos.filter(p => !p.isExtra).length;
-      const extraCount = sku.photos.filter(p => p.isExtra).length;
-      const markExtra = isExtra || baseCount >= BASE_PHOTOS_PER_SKU;
-      const label = markExtra ? `Extra ${extraCount + 1}` : `Foto ${baseCount + 1}`;
-
-      showToast('Estampando foto...');
-      try {
-        const dt = getLocalDateParts();
-        const dataUrl = await stampImageFile(file, {
-          fechaHora: `${formatDisplayDate($('fechaInput').value || dt.isoDate)} ${dt.hour}:${dt.minute}`,
-          vencimiento: formatDisplayDate($('vencimientoInput').value),
-          turno: $('turnoSelect').value,
-          analista: $('analista').value.trim() || 'Sin nombre',
-          ensacadora: `Ensacadora ${ens}`,
-          skuNum: `SKU ${idx}`,
-          of: sku.of.trim() || 'S/OF',
-          silo: formatSilos(sku.silos) || 'S/Silo',
-          codigo: sku.codigo || '-',
-          lote: sku.lote.trim() || '-',
-          material: sku.material || 'Sin material',
-          estatus: sku.estatus,
-          label
-        });
-
-        sku.photos.push({
-          id: 'ph_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-          label,
-          isExtra: markExtra,
-          dataUrl
-        });
-        renderStation(ens);
-        showToast(`📷 ${label} agregada en Ensacadora ${ens}`);
-      } catch {
-        showToast('No se pudo procesar la foto.');
-      }
+(async()=>{
+  if('serviceWorker'in navigator){
+    let refreshing=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(refreshing)return;
+      refreshing=true;
+      window.location.reload();
     });
-
-    function stampImageFile(file, meta) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('READ_ERR'));
-        reader.onload = ev => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('IMG_ERR'));
-          img.onload = () => {
-            const MAX_W = 960;
-            const scale = img.width > MAX_W ? MAX_W / img.width : 1;
-            const w = Math.round(img.width * scale);
-            const h = Math.round(img.height * scale);
-
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-
-            const pad = Math.max(12, Math.round(w * 0.02));
-            const fontSize = Math.max(14, Math.round(w * 0.023));
-            const lineH = Math.round(fontSize * 1.38);
-            const matShort = meta.material.length > 46 ? meta.material.slice(0, 45) + '…' : meta.material;
-
-            const lines = [
-              `${meta.ensacadora} · ${meta.skuNum} (${meta.label})   |   ${meta.fechaHora}   |   Turno ${meta.turno}`,
-              `OF: ${meta.of}  •  ${meta.silo}  •  Cód: ${meta.codigo}  •  Lote: ${meta.lote}  •  Vence: ${meta.vencimiento}`,
-              `${matShort}   |   ${meta.analista}   |   ${meta.estatus}`
-            ];
-
-            const barH = lines.length * lineH + pad * 1.5;
-            ctx.fillStyle = 'rgba(0, 32, 82, 0.84)';
-            ctx.fillRect(0, h - barH, w, barH);
-            ctx.fillStyle = '#0095D9';
-            ctx.fillRect(0, h - barH, w, 4);
-
-            ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-            ctx.fillStyle = '#FFFFFF';
-            ctx.textBaseline = 'top';
-            lines.forEach((line, i) => {
-              ctx.fillText(line, pad, h - barH + pad * 0.75 + i * lineH, w - pad * 2);
-            });
-
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{
+      r.update();
+      document.addEventListener('visibilitychange',()=>{
+        if(document.visibilityState==='visible')r.update();
       });
-    }
-
-    /* ================= ARMAR Y VALIDAR REPORTE ACTIVO ================= */
-    function collectActiveReport(validateStrict = true) {
-      const dt = getLocalDateParts();
-      const fecha = $('fechaInput').value || dt.isoDate;
-      const vencimiento = $('vencimientoInput').value || addMonthsIso(fecha, MESES_VENCIMIENTO);
-      const turno = $('turnoSelect').value || '6-18';
-      const analista = $('analista').value.trim();
-
-      if (validateStrict && !analista) {
-        showToast('Ingresa el nombre del analista.');
-        $('analista').focus();
-        return null;
-      }
-
-      const items = [];
-      for (const ens of [1, 2]) {
-        const skus = stations[ens];
-        const allowed = ALLOWED_SILOS[ens];
-        for (let i = 0; i < skus.length; i++) {
-          const s = skus[i];
-          if (!isSkuStarted(s)) continue;
-
-          const silosValidos = s.silos.length >= 1 &&
-            s.silos.length <= MAX_SILOS_PER_SKU &&
-            s.silos.every(n => allowed.includes(n));
-
-          if (validateStrict) {
-            if (!s.of.trim()) {
-              showToast(`Ingresa la Orden de Fabricación en Ensacadora ${ens} (SKU ${i + 1}).`);
-              return null;
-            }
-            if (!silosValidos) {
-              const box = $(`siloBox_${s.uid}`);
-              const pill = $(`siloStatus_${s.uid}`);
-              if (box) {
-                box.classList.remove('valid');
-                box.classList.add('invalid');
-                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }
-              if (pill) {
-                pill.classList.remove('valid');
-                pill.classList.add('error');
-                pill.textContent = `Elige 1–${MAX_SILOS_PER_SKU}: ${allowed.join(', ')}`;
-              }
-              showToast(`Selecciona entre 1 y ${MAX_SILOS_PER_SKU} silos válidos (${allowed.join(', ')}) en Ensacadora ${ens}.`);
-              return null;
-            }
-            if (!s.material.trim() || !s.lote.trim()) {
-              showToast(`Selecciona Material y Lote en Ensacadora ${ens} (SKU ${i + 1}).`);
-              return null;
-            }
-          }
-
-          items.push({
-            id: `INS-${dt.stampId}-E${ens}S${i + 1}`,
-            ensacadora: `Ensacadora ${ens}`,
-            skuNum: i + 1,
-            of: s.of.trim(),
-            silo: formatSilos(s.silos),
-            codigo: s.codigo.trim(),
-            material: s.material.trim(),
-            lote: s.lote.trim(),
-            tipoInspeccion: s.tipos.join(', ') || 'Empaque',
-            estatus: s.estatus || 'Conforme',
-            observaciones: s.observaciones.trim(),
-            photos: s.photos.map(p => ({
-              name: `E${ens}_SKU${i + 1}_${p.label.replace(/\s+/g, '')}_${dt.stampId}.jpg`,
-              label: p.label,
-              isExtra: p.isExtra,
-              dataUrl: p.dataUrl
-            }))
-          });
-        }
-      }
-
-      if (validateStrict && items.length === 0) {
-        showToast('Llena al menos una Ensacadora (OF, Silo, Material y Lote o foto).');
-        return null;
-      }
-
-      if (analista) localStorage.setItem(STORE_KEYS.analyst, analista);
-
-      return {
-        reportId: `REP-${dt.stampId}`,
-        fecha,
-        fechaHora: `${fecha} ${dt.hour}:${dt.minute}`,
-        fechaVencimiento: vencimiento,
-        turno,
-        analista,
-        items
-      };
-    }
-
-    function dataUrlToFile(dataUrl, filename) {
-      const arr = dataUrl.split(',');
-      const mime = (arr[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
-      const bstr = atob(arr[1]);
-      let n = bstr.length;
-      const u8 = new Uint8Array(n);
-      while (n--) u8[n] = bstr.charCodeAt(n);
-      return new File([u8], filename, { type: mime });
-    }
-
-    function triggerDownloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    /* ================= TEXTO WHATSAPP ================= */
-    function formatReportWhatsAppText(report, pdfUrl = '') {
-      const lines = [
-        `🔵 *SEGUIMIENTO DE PUNTO DE CODIFICACIÓN E INSPECCIÓN DE SELLADO*`,
-        `_Planta Chivacoa 0713 • Empresas Polar_`,
-        `📅 *Fecha:* ${formatDisplayDate(report.fecha)} | *Turno:* ${report.turno}`,
-        `👤 *Analista:* ${report.analista || 'N/D'}`,
-        `⏳ *Vencimiento (3 meses):* ${formatDisplayDate(report.fechaVencimiento)}`,
-        ``
-      ];
-      report.items.forEach(item => {
-        lines.push(`*${item.ensacadora} · SKU ${item.skuNum}*`);
-        lines.push(`• OF: ${item.of || '-'} | ${item.silo || 'S/Silo'}`);
-        lines.push(`• ${item.codigo || '-'} — ${item.material || '-'} (Lote ${item.lote || '-'})`);
-        lines.push(`• ${statusEmoji(item.estatus)} ${item.estatus} | Fotos: ${item.photos.length}`);
-        if (item.observaciones) lines.push(`• Obs: ${item.observaciones}`);
-        lines.push(``);
-      });
-      if (pdfUrl && /^https:\/\/(drive|docs)\.google\.com\//i.test(pdfUrl)) {
-        lines.push(`📄 *PDF en Drive:* ${pdfUrl}`);
-      }
-      return lines.join('\n').trim();
-    }
-
-    /* ================= IMÁGENES WHATSAPP ================= */
-    async function handleWhatsAppImages() {
-      const report = collectActiveReport(false);
-      if (!report || report.items.length === 0) {
-        showToast('Agrega al menos un SKU o foto antes de compartir.');
-        return;
-      }
-
-      const files = [];
-      report.items.forEach(item => {
-        item.photos.forEach(p => files.push(dataUrlToFile(p.dataUrl, p.name)));
-      });
-      const text = formatReportWhatsAppText(report, '');
-
-      if (files.length > 0 && navigator.canShare && navigator.canShare({ files })) {
-        try {
-          await navigator.share({ files, title: 'Seguimiento Codificación y Sellado', text });
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-
-      if (files.length > 0) {
-        files.forEach((f, idx) => {
-          setTimeout(() => triggerDownloadBlob(f, f.name), idx * 250);
-        });
-        showToast(`Descargando ${files.length} imagen(es) y abriendo WhatsApp...`);
-      }
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    }
-
-    /* ================= GENERACIÓN DE PDF CON FOTOS ================= */
-    function loadImgDims(dataUrl) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.onload = () => resolve({ w: img.width || 4, h: img.height || 3 });
-        img.onerror = () => resolve({ w: 4, h: 3 });
-        img.src = dataUrl;
-      });
-    }
-
-    async function buildReportPdf(report) {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        throw new Error('LIB_MISSING');
-      }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-
-      doc.setFillColor(0, 45, 114);
-      doc.rect(0, 0, 210, 34, 'F');
-      doc.setFillColor(0, 149, 217);
-      doc.rect(0, 34, 210, 2.5, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(13.5);
-      doc.setFont('helvetica', 'bold');
-      doc.text('SEGUIMIENTO DE PUNTO DE CODIFICACIÓN', 14, 13.5);
-      doc.text('E INSPECCIÓN DE SELLADO', 14, 20.5);
-      doc.setFontSize(9.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text('Empresas Polar · Planta Chivacoa 0713 · Ensacadoras 1 y 2', 14, 27.5);
-      doc.setFontSize(9);
-      doc.text(report.reportId, 196, 14, { align: 'right' });
-      doc.text(`Fecha: ${formatDisplayDate(report.fecha)}`, 196, 21.5, { align: 'right' });
-      doc.text('Versión 3.4', 196, 28, { align: 'right' });
-
-      doc.setFillColor(242, 246, 251);
-      doc.rect(14, 42, 182, 16, 'F');
-      doc.setDrawColor(182, 202, 224);
-      doc.rect(14, 42, 182, 16);
-      doc.setTextColor(0, 45, 114);
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'bold');
-      doc.text(`Turno: ${report.turno}`, 18, 48.5);
-      doc.text(`Analista: ${report.analista || 'N/D'}`, 64, 48.5);
-      doc.text(`Vencimiento (3 meses): ${formatDisplayDate(report.fechaVencimiento)}`, 18, 54.5);
-      doc.text(`SKUs Activos: ${report.items.length}`, 152, 54.5);
-
-      let y = 66;
-      for (const item of report.items) {
-        if (y > 240) { doc.addPage(); y = 16; }
-
-        doc.setFillColor(0, 87, 184);
-        doc.rect(14, y, 182, 8.5, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(10);
-        doc.setFont('helvetica', 'bold');
-        doc.text(`${item.ensacadora.toUpperCase()} — SKU ${item.skuNum}  |  ${item.estatus.toUpperCase()}`, 18, y + 5.7);
-        y += 8.5;
-
-        const matLines = doc.splitTextToSize(`${item.codigo || '-'} — ${item.material || '-'} (Lote ${item.lote || '-'})`, 174);
-        const obsLines = item.observaciones ? doc.splitTextToSize(`Obs: ${item.observaciones}`, 174) : [];
-        const boxH = 12 + matLines.length * 4.5 + (obsLines.length ? obsLines.length * 4.2 + 2 : 0);
-
-        doc.setFillColor(247, 250, 254);
-        doc.rect(14, y, 182, boxH, 'F');
-        doc.setDrawColor(213, 224, 236);
-        doc.rect(14, y, 182, boxH);
-        doc.setTextColor(16, 42, 67);
-        doc.setFontSize(8.8);
-        doc.setFont('helvetica', 'bold');
-        doc.text(`OF: ${item.of || '-'}    |    ${item.silo || 'S/Silo'}    |    Tipo: ${item.tipoInspeccion}`, 18, y + 5.5);
-        doc.setFont('helvetica', 'normal');
-        doc.text(matLines, 18, y + 10.5);
-        if (obsLines.length) {
-          doc.setTextColor(82, 103, 125);
-          doc.text(obsLines, 18, y + 11.5 + matLines.length * 4.5);
-        }
-        y += boxH + 4;
-
-        if (item.photos.length > 0) {
-          const colW = 88;
-          const maxH = 62;
-          let col = 0;
-          let rowH = 0;
-          for (const ph of item.photos) {
-            if (y + maxH + 6 > 280) {
-              doc.addPage();
-              y = 16;
-              col = 0;
-              rowH = 0;
-            }
-            const dims = await loadImgDims(ph.dataUrl);
-            const ratio = dims.w / dims.h;
-            let drawW = colW;
-            let drawH = drawW / ratio;
-            if (drawH > maxH) {
-              drawH = maxH;
-              drawW = drawH * ratio;
-            }
-            const x = 14 + col * (colW + 6) + (colW - drawW) / 2;
-            try {
-              doc.addImage(ph.dataUrl, 'JPEG', x, y, drawW, drawH);
-              doc.setFontSize(7.5);
-              doc.setTextColor(82, 103, 125);
-              doc.text(ph.label, 14 + col * (colW + 6) + colW / 2, y + drawH + 3.5, { align: 'center' });
-            } catch {}
-            rowH = Math.max(rowH, drawH + 6);
-            col++;
-            if (col === 2) {
-              y += rowH + 2;
-              col = 0;
-              rowH = 0;
-            }
-          }
-          if (col !== 0) y += rowH + 2;
-        }
-        y += 4;
-      }
-
-      const pageCount = doc.internal.getNumberOfPages();
-      for (let p = 1; p <= pageCount; p++) {
-        doc.setPage(p);
-        doc.setFontSize(8);
-        doc.setTextColor(123, 143, 163);
-        doc.text('Empresas Polar · Planta Chivacoa 0713 · Versión 3.4 (Retención 3 meses)', 14, 290);
-        doc.text(`Página ${p} de ${pageCount}`, 196, 290, { align: 'right' });
-      }
-
-      return doc.output('blob');
-    }
-
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
-        reader.onerror = () => reject(new Error('B64_ERR'));
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    /* ================= ENVÍO A WHATSAPP ================= */
-    async function sendStoredPdfToWhatsApp() {
-      if (!lastPdfShare) return;
-      if (!lastPdfShare.blob) {
-        showToast('No hay archivo PDF generado. Usa "Enviar resumen + link Drive".');
-        return;
-      }
-
-      const file = new File([lastPdfShare.blob], lastPdfShare.fileName, { type: 'application/pdf' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: 'Seguimiento Codificación y Sellado',
-            text: lastPdfShare.waText
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-
-      triggerDownloadBlob(lastPdfShare.blob, lastPdfShare.fileName);
-      showToast('PDF descargado. Adjúntalo en WhatsApp.');
-      window.open(`https://wa.me/?text=${encodeURIComponent(lastPdfShare.waText)}`, '_blank', 'noopener');
-    }
-
-    function sendStoredTextToWhatsApp() {
-      if (!lastPdfShare) return;
-      window.open(`https://wa.me/?text=${encodeURIComponent(lastPdfShare.waText)}`, '_blank', 'noopener');
-    }
-
-    function downloadStoredPdf() {
-      if (!lastPdfShare || !lastPdfShare.blob) {
-        showToast('No hay PDF disponible para descargar.');
-        return;
-      }
-      triggerDownloadBlob(lastPdfShare.blob, lastPdfShare.fileName);
-      showToast('⬇️ Descargando PDF...');
-    }
-
-    async function copyStoredSummary() {
-      if (!lastPdfShare) return;
-      try {
-        await navigator.clipboard.writeText(lastPdfShare.waText);
-        showToast('📋 Resumen copiado');
-      } catch {
-        const ta = document.createElement('textarea');
-        ta.value = lastPdfShare.waText;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showToast('📋 Resumen copiado');
-      }
-    }
-
-    function openSharePdfModal() {
-      if (!lastPdfShare) return;
-      const { report, pdfUrl, cloudNote, queued, blob } = lastPdfShare;
-      $('shareModalTitle').textContent = queued
-        ? '⚠️ En cola local — listo para WhatsApp'
-        : '✅ Guardado en Nube — listo para WhatsApp';
-
-      const detail = report.items
-        .map(it => `${escapeHtml(it.ensacadora)} (${escapeHtml(it.silo)})`)
-        .join(' · ');
-      const linkHtml = safeDriveAnchor(pdfUrl, '📄 Abrir PDF en Google Drive');
-
-      $('shareModalSummary').innerHTML =
-        `<strong>${escapeHtml(report.reportId)}</strong> · ${escapeHtml(formatDisplayDate(report.fecha))} · Turno ${escapeHtml(report.turno)}<br>` +
-        `${detail}<br>` +
-        `<em>${escapeHtml(cloudNote)}</em>` +
-        (linkHtml ? `<div class="record-links">${linkHtml}</div>` : '');
-
-      $('btnModalSharePdf').disabled = !blob;
-      $('btnModalDownloadPdf').disabled = !blob;
-      $('sharePdfModal').classList.add('open');
-    }
-
-    /* ================= PDF + NUBE + WHATSAPP ================= */
-    async function postPayload(payload) {
-      const url = getScriptUrl();
-      if (!url) throw new Error('NO_URL');
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'Error en servidor');
-      return json;
-    }
-
-    async function handlePdfCloudAndWhatsApp() {
-      const report = collectActiveReport(true);
-      if (!report) return;
-
-      const btn = $('btnPdfCloud');
-      btn.disabled = true;
-      btn.innerHTML = 'Generando<br>PDF...';
-
-      let pdfBlob = null;
-      let pdfBase64 = '';
-      const pdfName = `Inspeccion_Empaque_${report.fecha}_T${report.turno}_${report.reportId}.pdf`;
-
-      try {
-        pdfBlob = await buildReportPdf(report);
-        pdfBase64 = await blobToBase64(pdfBlob);
-      } catch {
-        showToast('No se pudo cargar el generador PDF (revisa conexión). Guardando datos...');
-      }
-
-      const payload = {
-        mode: 'batch',
-        ...report,
-        pdfName,
-        pdfBase64
-      };
-
-      let pdfUrl = '';
-      let cloudNote = '';
-      let queued = false;
-
-      btn.innerHTML = 'Subiendo a<br>la Nube...';
-      try {
-        if (!navigator.onLine) throw new Error('OFFLINE');
-        const res = await postPayload(payload);
-        pdfUrl = res.pdfUrl || '';
-        cloudNote = `Subido a Google Sheets (${res.saved || report.items.length} SKU) y Google Drive.`;
-        showToast('✅ Guardado en Sheets y Drive');
-        resetFormAfterSave();
-      } catch {
-        queued = true;
-        try {
-          await dbPut(payload);
-          await refreshPendingBanner();
-          cloudNote = 'Sin conexión directa: quedó en cola local. Ya puedes enviar el PDF por WhatsApp y usar Sincronizar luego.';
-          showToast('⚠️ En cola local — listo para WhatsApp');
-        } catch {
-          cloudNote = 'No se pudo subir ni guardar en cola, pero puedes enviar o descargar el PDF ahora mismo.';
-          showToast('⚠️ No se pudo subir a la Nube');
-        }
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '📄 PDF + Nube<br>+ WhatsApp';
-      }
-
-      lastPdfShare = {
-        blob: pdfBlob,
-        fileName: pdfName,
-        waText: formatReportWhatsAppText(report, pdfUrl),
-        pdfUrl,
-        report,
-        cloudNote,
-        queued
-      };
-
-      showLastSaved();
-      openSharePdfModal();
-    }
-
-    function resetFormAfterSave() {
-      stations[1] = [createSku()];
-      stations[2] = [createSku()];
-      renderStation(1);
-      renderStation(2);
-    }
-
-    function safeDriveAnchor(url, label) {
-      if (!url || !/^https:\/\/(drive|docs)\.google\.com\//i.test(url)) return '';
-      return `<a class="drive-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
-    }
-
-    function showLastSaved() {
-      if (!lastPdfShare) return;
-      const { report, cloudNote, pdfUrl, queued, blob } = lastPdfShare;
-      $('lastSavedCard').classList.remove('hidden');
-      $('lastSavedTitle').textContent = queued ? '⚠️ Último reporte (pendiente en Nube)' : '✅ Último reporte procesado';
-      $('lastSavedTitle').style.color = queued ? 'var(--warn-text)' : 'var(--ok-text)';
-
-      const linkHtml = safeDriveAnchor(pdfUrl, '📄 Ver PDF en Google Drive');
-      const detail = report.items
-        .map(it => `${escapeHtml(it.ensacadora)} (${escapeHtml(it.silo)})`)
-        .join(' · ');
-      $('lastSavedSummary').innerHTML =
-        `<strong>${escapeHtml(report.reportId)}</strong> · ${escapeHtml(formatDisplayDate(report.fecha))} · Turno ${escapeHtml(report.turno)}<br>` +
-        `${detail} | Vence: ${escapeHtml(formatDisplayDate(report.fechaVencimiento))}<br>` +
-        `<em>${escapeHtml(cloudNote)}</em>` +
-        (linkHtml ? `<div class="record-links">${linkHtml}</div>` : '');
-
-      $('btnResendPdfWa').disabled = !blob;
-    }
-
-    async function syncPendingQueue() {
-      const queue = await dbGetAll();
-      if (!queue.length) return;
-      if (!navigator.onLine) {
-        showToast('Sin conexión a internet todavía.');
-        return;
-      }
-
-      const btn = $('btnSyncPending');
-      btn.disabled = true;
-      btn.textContent = 'Subiendo...';
-
-      let ok = 0;
-      let fail = 0;
-      for (const payload of queue) {
-        try {
-          await postPayload(payload);
-          await dbDelete(payload.reportId);
-          ok++;
-        } catch {
-          fail++;
-        }
-      }
-      await refreshPendingBanner();
-      btn.disabled = false;
-      btn.textContent = 'Sincronizar';
-      showToast(fail === 0
-        ? `✅ ${ok} reporte(s) sincronizado(s)`
-        : `Subidos ${ok}, pendientes ${fail}`);
-    }
-
-    /* ================= EVENTOS ================= */
-    $('fechaInput').addEventListener('change', () => {
-      $('vencimientoInput').value = addMonthsIso($('fechaInput').value, MESES_VENCIMIENTO);
     });
-    $('btnInstallApp').addEventListener('click', handleInstallClick);
-    $('btnWaImages').addEventListener('click', handleWhatsAppImages);
-    $('btnPdfCloud').addEventListener('click', handlePdfCloudAndWhatsApp);
-    $('btnSyncPending').addEventListener('click', syncPendingQueue);
-
-    $('btnModalSharePdf').addEventListener('click', sendStoredPdfToWhatsApp);
-    $('btnModalShareText').addEventListener('click', sendStoredTextToWhatsApp);
-    $('btnModalDownloadPdf').addEventListener('click', downloadStoredPdf);
-    $('btnModalCopyText').addEventListener('click', copyStoredSummary);
-    $('btnModalClose').addEventListener('click', () => $('sharePdfModal').classList.remove('open'));
-
-    $('btnResendPdfWa').addEventListener('click', sendStoredPdfToWhatsApp);
-    $('btnResendTextWa').addEventListener('click', sendStoredTextToWhatsApp);
-
-    $('btnConfig').addEventListener('click', () => {
-      $('scriptUrlInput').value = getScriptUrl();
-      $('configModal').classList.add('open');
-    });
-    $('btnCloseConfig').addEventListener('click', () => $('configModal').classList.remove('open'));
-    $('btnSaveConfig').addEventListener('click', () => {
-      const val = $('scriptUrlInput').value.trim();
-      localStorage.setItem(STORE_KEYS.url, val);
-      $('configModal').classList.remove('open');
-      showToast(val ? 'URL guardada' : 'URL restablecida');
-      silentSyncMaterials();
-    });
-
-    window.addEventListener('online', () => { updateConnectionUI(); refreshPendingBanner(); });
-    window.addEventListener('offline', updateConnectionUI);
-
-    // INICIO
-    const savedAnalyst = localStorage.getItem(STORE_KEYS.analyst);
-    if (savedAnalyst) $('analista').value = savedAnalyst;
-    updateClockAndDefaults(true);
-    setInterval(() => updateClockAndDefaults(false), 15000);
-    renderStation(1);
-    renderStation(2);
-    updateConnectionUI();
-    updateInstallButtonUI();
-    refreshPendingBanner();
-    silentSyncMaterials();
-
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  </script>
+  }
+  await initDB();await loadDraft();render();updNet();
+})();
+</script>
 </body>
 </html>
