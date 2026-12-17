@@ -1,4 +1,4 @@
-const CACHE_NAME = 'inspeccion-empaque-v1';
+const CACHE_NAME = 'inspeccion-empaque-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
