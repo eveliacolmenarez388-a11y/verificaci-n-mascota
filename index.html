@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-title" content="Inspección Polar">
   <title>Seguimiento de Punto de Codificación e Inspección de Sellado</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./procria-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./procria-512.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="./procria-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./procria-app-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./procria-app-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./procria-app-192.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
@@ -190,7 +190,7 @@
       padding: 0 12px;
     }
 
-    /* TARJETA PORTADA BLANCA CON LOGO, TÍTULO Y VERSIÓN */
+    /* TARJETA PORTADA BLANCA CON LOGO REAL, TÍTULO Y VERSIÓN */
     .hero-card {
       background: #FFFFFF;
       border-radius: 18px;
@@ -207,20 +207,25 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 10px;
+      min-height: 54px;
     }
 
     .hero-logo {
-      max-width: 235px;
-      width: 68%;
+      max-width: 245px;
+      width: 70%;
       height: auto;
       display: block;
     }
 
-    .hero-logo-fallback {
+    .hero-logo-text-fallback {
       display: none;
-      max-width: 235px;
-      width: 68%;
-      height: auto;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--polar-navy);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-bottom: 2.5px solid var(--polar-blue);
     }
 
     .hero-title {
@@ -878,12 +883,12 @@
       border-radius: 8px;
     }
 
-    /* TOAST */
+    /* TOAST (OCULTO POR COMPLETO CUANDO NO HAY AVISO) */
     .toast {
       position: fixed;
       bottom: 88px;
       left: 50%;
-      transform: translateX(-50%) translateY(90px);
+      transform: translateX(-50%) translateY(16px);
       background: var(--polar-navy);
       color: #FFFFFF;
       padding: 10px 16px;
@@ -891,13 +896,19 @@
       font-size: 12.5px;
       font-weight: 700;
       box-shadow: 0 8px 22px rgba(0, 45, 114, 0.36);
-      transition: transform 0.25s ease;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, transform 0.25s ease, visibility 0.2s ease;
       z-index: 75;
       max-width: 92vw;
       text-align: center;
       pointer-events: none;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
 
     footer.app-footer {
       text-align: center;
@@ -919,7 +930,7 @@
 
       <div class="header-pills">
         <button id="btnInstallApp" class="btn-install-pill" type="button" title="Instalar en pantalla de inicio">📲 Instalar</button>
-        <span class="ver-pill">v3.3</span>
+        <span class="ver-pill">v3.4</span>
         <span id="statusPill" class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">En línea</span></span>
         <button id="btnConfig" class="icon-btn" type="button" title="Configurar URL">⚙️</button>
       </div>
@@ -927,25 +938,19 @@
   </header>
 
   <main class="container">
-    <!-- PORTADA CON LOGO EMPRESAS POLAR, TÍTULO Y VERSIÓN -->
+    <!-- PORTADA CON LOGO REAL EMPRESAS POLAR, TÍTULO Y VERSIÓN -->
     <section class="hero-card">
       <div class="hero-logo-wrap">
         <img
           id="heroLogoImg"
           class="hero-logo"
-          src="./logo-polar.png"
+          src="./logo-polar-empaque.png"
           alt="Empresas Polar"
-          onerror="this.style.display='none';document.getElementById('heroLogoFallback').style.display='block';"
         >
-        <svg id="heroLogoFallback" class="hero-logo-fallback" viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Empresas Polar">
-          <path d="M18 68 C 12 42, 160 95, 342 32 C 350 28, 342 12, 290 14 C 245 16, 200 28, 178 36" fill="none" stroke="#0057B8" stroke-width="9" stroke-linecap="round"/>
-          <path d="M35 84 C 80 102, 240 68, 332 48" fill="none" stroke="#0095D9" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
-          <rect x="44" y="34" width="272" height="36" rx="4" fill="#FFFFFF"/>
-          <text x="180" y="61" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="1.2" fill="#002D72">EMPRESAS POLAR</text>
-        </svg>
+        <span id="heroLogoFallback" class="hero-logo-text-fallback">Empresas Polar</span>
       </div>
       <h1 class="hero-title">SEGUIMIENTO DE PUNTO DE<br>CODIFICACIÓN E INSPECCIÓN DE SELLADO</h1>
-      <p class="hero-subtitle">Planta Chivacoa 0713 • Versión 3.3</p>
+      <p class="hero-subtitle">Planta Chivacoa 0713 • Versión 3.4</p>
     </section>
 
     <div id="pendingBanner" class="banner">
@@ -1023,7 +1028,7 @@
     </div>
 
     <footer class="app-footer">
-      Empresas Polar · Planta Chivacoa 0713 · Ensacadoras 1 y 2 · v3.3
+      Empresas Polar · Planta Chivacoa 0713 · Ensacadoras 1 y 2 · v3.4
     </footer>
   </main>
 
@@ -1065,10 +1070,10 @@
     <div class="modal">
       <h2>📲 Instalar como app</h2>
       <div class="install-icon-preview">
-        <img src="./procria-192.png" alt="Ícono" onerror="this.style.display='none'">
+        <img src="./procria-app-192.png" alt="Ícono Procría" onerror="this.style.display='none'">
         <div>
           <strong style="font-size:13.5px;color:var(--polar-navy);display:block;">Inspección Polar</strong>
-          <span style="font-size:11.5px;color:var(--muted);">Planta Chivacoa 0713 • v3.3</span>
+          <span style="font-size:11.5px;color:var(--muted);">Planta Chivacoa 0713 • v3.4</span>
         </div>
       </div>
       <p style="margin-bottom:6px;"><strong>En Android (Google Chrome):</strong></p>
@@ -1118,6 +1123,29 @@
     const MESES_VENCIMIENTO = 3;
     const BASE_PHOTOS_PER_SKU = 3;
     const MAX_SILOS_PER_SKU = 3;
+
+    // Respaldo ordenado para el logo real de Empresas Polar
+    (function setupHeroLogo() {
+      const img = document.getElementById('heroLogoImg');
+      const fallback = document.getElementById('heroLogoFallback');
+      const candidates = ['./logo-polar-empaque.png', './logo-polar.png', './logo-polar_2.png'];
+      let idx = 0;
+
+      function tryNext() {
+        idx++;
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else {
+          img.style.display = 'none';
+          fallback.style.display = 'inline-block';
+        }
+      }
+
+      img.addEventListener('error', tryNext);
+      if (img.complete && img.naturalWidth === 0) {
+        tryNext();
+      }
+    })();
 
     // Validador estricto de silos permitidos por ensacadora
     const ALLOWED_SILOS = {
@@ -1247,7 +1275,9 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), ms);
+      el._t = setTimeout(() => {
+        el.classList.remove('show');
+      }, ms);
     }
 
     function formatSilos(arr) {
@@ -2050,7 +2080,7 @@
       doc.setFontSize(9);
       doc.text(report.reportId, 196, 14, { align: 'right' });
       doc.text(`Fecha: ${formatDisplayDate(report.fecha)}`, 196, 21.5, { align: 'right' });
-      doc.text('Versión 3.3', 196, 28, { align: 'right' });
+      doc.text('Versión 3.4', 196, 28, { align: 'right' });
 
       doc.setFillColor(242, 246, 251);
       doc.rect(14, 42, 182, 16, 'F');
@@ -2141,7 +2171,7 @@
         doc.setPage(p);
         doc.setFontSize(8);
         doc.setTextColor(123, 143, 163);
-        doc.text('Empresas Polar · Planta Chivacoa 0713 · Versión 3.3 (Retención 3 meses)', 14, 290);
+        doc.text('Empresas Polar · Planta Chivacoa 0713 · Versión 3.4 (Retención 3 meses)', 14, 290);
         doc.text(`Página ${p} de ${pageCount}`, 196, 290, { align: 'right' });
       }
 
