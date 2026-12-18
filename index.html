@@ -1382,18 +1382,22 @@
       }
     }
 
-    /* ================= INDEXEDDB PARA COLA OFFLINE CON FOTOS ================= */
+    /* ================= INDEXEDDB: COLA OFFLINE + BORRADOR ACTIVO ================= */
     const DB_NAME = 'insp_empaque_db_v3';
     const DB_STORE = 'pending_reports';
+    const DRAFT_STORE = 'active_draft';
 
     function openDb() {
       return new Promise((resolve, reject) => {
         if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(DB_NAME, 2);
         req.onupgradeneeded = e => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(DB_STORE)) {
             db.createObjectStore(DB_STORE, { keyPath: 'reportId' });
+          }
+          if (!db.objectStoreNames.contains(DRAFT_STORE)) {
+            db.createObjectStore(DRAFT_STORE, { keyPath: 'key' });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -1433,6 +1437,78 @@
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
+    }
+
+    let draftSaveTimer = null;
+
+    function scheduleSaveDraft() {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(saveDraftNow, 250);
+    }
+
+    async function saveDraftNow() {
+      try {
+        const db = await openDb();
+        const draft = {
+          key: 'current',
+          fecha: $('fechaInput').value || '',
+          vencimiento: $('vencimientoInput').value || '',
+          turno: $('turnoSelect').value || '6-18',
+          analista: $('analista').value || '',
+          skuUidCounter,
+          stations: {
+            1: stations[1],
+            2: stations[2]
+          },
+          savedAt: Date.now()
+        };
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE, 'readwrite');
+          tx.objectStore(DRAFT_STORE).put(draft);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        // Silencioso si el navegador bloquea IndexedDB
+      }
+    }
+
+    async function loadDraft() {
+      try {
+        const db = await openDb();
+        const draft = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE, 'readonly');
+          const req = tx.objectStore(DRAFT_STORE).get('current');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        if (!draft || !draft.stations) return false;
+
+        if (draft.fecha) $('fechaInput').value = draft.fecha;
+        if (draft.vencimiento) $('vencimientoInput').value = draft.vencimiento;
+        if (draft.turno) $('turnoSelect').value = draft.turno;
+        if (draft.analista) $('analista').value = draft.analista;
+        if (Number.isInteger(draft.skuUidCounter) && draft.skuUidCounter > skuUidCounter) {
+          skuUidCounter = draft.skuUidCounter;
+        }
+        if (Array.isArray(draft.stations[1]) && draft.stations[1].length) stations[1] = draft.stations[1];
+        if (Array.isArray(draft.stations[2]) && draft.stations[2].length) stations[2] = draft.stations[2];
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function clearDraft() {
+      try {
+        const db = await openDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE, 'readwrite');
+          tx.objectStore(DRAFT_STORE).delete('current');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {}
     }
 
     async function refreshPendingBanner() {
@@ -1659,6 +1735,7 @@
     window.addSku = function (ens) {
       stations[ens].push(createSku());
       renderStation(ens);
+      scheduleSaveDraft();
       showToast(`Nuevo SKU agregado en Ensacadora ${ens}`);
     };
 
@@ -1666,6 +1743,7 @@
       if (stations[ens].length <= 1) return;
       stations[ens] = stations[ens].filter(s => s.uid !== uid);
       renderStation(ens);
+      scheduleSaveDraft();
     };
 
     window.updateSkuField = function (ens, uid, field, value) {
@@ -1673,6 +1751,7 @@
       if (!sku) return;
       sku[field] = value;
       updateProgressAndBadges();
+      scheduleSaveDraft();
     };
 
     window.toggleSkuSilo = function (ens, uid, siloNum) {
@@ -1710,6 +1789,7 @@
         });
       }
       updateProgressAndBadges();
+      scheduleSaveDraft();
     };
 
     window.selectSkuMaterial = function (ens, uid, codigo) {
@@ -1730,6 +1810,7 @@
       if (codEl) codEl.value = sku.codigo;
       if (lotEl) lotEl.value = sku.lote;
       updateProgressAndBadges();
+      scheduleSaveDraft();
     };
 
     window.toggleSkuTipo = function (ens, uid, tipo, btn) {
@@ -1743,6 +1824,7 @@
         sku.tipos.push(tipo);
         btn.classList.add('active');
       }
+      scheduleSaveDraft();
     };
 
     window.setSkuEstatus = function (ens, uid, val) {
@@ -1756,6 +1838,7 @@
       });
       const sum = block.querySelector('summary');
       if (sum) sum.textContent = `▾ Inspección (${val}${sku.observaciones ? ' · Con obs.' : ''})`;
+      scheduleSaveDraft();
     };
 
     /* ================= CAPTURA Y ESTAMPADO DE FOTOS ================= */
@@ -1776,6 +1859,7 @@
         else { ex++; p.label = `Extra ${ex}`; }
       });
       renderStation(ens);
+      scheduleSaveDraft();
     };
 
     window.viewPhotoById = function (ens, uid, photoId) {
@@ -1827,7 +1911,8 @@
           dataUrl
         });
         renderStation(ens);
-        showToast(`📷 ${label} agregada en Ensacadora ${ens}`);
+        await saveDraftNow();
+        showToast(`📷 ${label} guardada en Ensacadora ${ens}`);
       } catch {
         showToast('No se pudo procesar la foto.');
       }
@@ -2362,6 +2447,7 @@
       stations[2] = [createSku()];
       renderStation(1);
       renderStation(2);
+      clearDraft();
     }
 
     function safeDriveAnchor(url, label) {
@@ -2423,7 +2509,13 @@
     /* ================= EVENTOS ================= */
     $('fechaInput').addEventListener('change', () => {
       $('vencimientoInput').value = addMonthsIso($('fechaInput').value, MESES_VENCIMIENTO);
+      scheduleSaveDraft();
     });
+    $('vencimientoInput').addEventListener('change', scheduleSaveDraft);
+    $('turnoSelect').addEventListener('change', scheduleSaveDraft);
+    $('analista').addEventListener('input', scheduleSaveDraft);
+    window.addEventListener('pagehide', saveDraftNow);
+
     $('btnInstallApp').addEventListener('click', handleInstallClick);
     $('btnWaImages').addEventListener('click', handleWhatsAppImages);
     $('btnPdfCloud').addEventListener('click', handlePdfCloudAndWhatsApp);
@@ -2459,8 +2551,16 @@
     if (savedAnalyst) $('analista').value = savedAnalyst;
     updateClockAndDefaults(true);
     setInterval(() => updateClockAndDefaults(false), 15000);
-    renderStation(1);
-    renderStation(2);
+
+    (async function initDraft() {
+      const restored = await loadDraft();
+      renderStation(1);
+      renderStation(2);
+      if (restored && (stations[1].some(isSkuStarted) || stations[2].some(isSkuStarted))) {
+        showToast('📝 Borrador restaurado');
+      }
+    })();
+
     updateConnectionUI();
     updateInstallButtonUI();
     refreshPendingBanner();
